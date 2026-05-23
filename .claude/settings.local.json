@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e \"let fs = require\\('fs'\\); let html = fs.readFileSync\\('index.html','utf8'\\); let match = html.match\\(/<script>\\([\\\\s\\\\S]*?\\)<\\\\/script>/\\); if\\(match\\) { try { new Function\\(match[1]\\); console.log\\('JS syntax OK'\\); } catch\\(e\\) { console.log\\('JS error:', e.message\\); } } else { console.log\\('No script found'\\); }\")",
+      "Bash(Start-Process \"e:/0000bishe/Shellon/index.html\")",
+      "PowerShell(Start-Process \"e:/0000bishe/Shellon/index.html\")",
+      "Bash(Get-ChildItem -Recurse \"e:\\\\0000bishe\\\\Shellon\\\\docs\\\\assets\\\\design\\\\part\")",
+      "Bash(Select-Object FullName, Length)",
+      "Bash(Format-Table -AutoSize)"
+    ]
+  }
+}

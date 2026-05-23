@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>蔚蓝生态诗篇</title>
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { width:100%; height:100%; overflow:hidden; background:#1a1a1a; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+#phone-frame { position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:395px; height:832px; background:#2a2a2a; border-radius:48px; box-shadow:0 30px 80px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.08); padding:10px; display:flex; align-items:center; justify-content:center; }
+#phone-screen { width:375px; height:812px; border-radius:38px; overflow:hidden; position:relative; background:linear-gradient(135deg, #62CBB7 0%, #30A2B0 100%); }
+
+#bg-canvas { position:absolute; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+#click-spark { position:absolute; top:0; left:0; width:100%; height:100%; z-index:150; pointer-events:none; }
+
+.page { position:absolute; top:0; left:0; width:100%; height:100%; overflow-y:auto; overflow-x:hidden; opacity:0; pointer-events:none; transform:translateX(30px); transition:opacity 0.5s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); z-index:1; scrollbar-width:none; }
+.page::-webkit-scrollbar { display:none; }
+.page.active { opacity:1; pointer-events:auto; transform:translateX(0); z-index:10; }
+.page.leaving { opacity:0; transform:translateX(-30px); z-index:5; }
+
+#bottom-nav { position:absolute; bottom:0; left:0; width:100%; height:78px; background:rgba(255,255,255,0.68); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border-top:1px solid rgba(255,255,255,0.75); display:flex; justify-content:space-evenly; align-items:center; z-index:100; box-shadow:0 0 20px rgba(45,200,180,0.20), 0 -8px 32px rgba(32,94,102,0.06), 0 -2px 8px rgba(0,0,0,0.04); border-radius:0 0 38px 38px; padding:0 4px 8px; }
+.nav-item { display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; position:relative; z-index:1; -webkit-tap-highlight-color:transparent; }
+.nav-item .icon-wrap { position:relative; width:32px; height:32px; display:flex; align-items:center; justify-content:center; transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+.nav-item:active .icon-wrap { transform:scale(0.78); transition:transform 0.12s ease; }
+.nav-icon { width:24px; height:24px; fill:rgba(255,255,255,0.48); transition:fill 0.4s cubic-bezier(0.4,0,0.2,1); }
+.nav-label { font-size:10px; color:rgba(255,255,255,0.50); transition:color 0.4s cubic-bezier(0.4,0,0.2,1); font-weight:500; letter-spacing:0.3px; }
+.nav-item.active .nav-icon { fill:#30B8A8; }
+.nav-item.active .nav-label { color:#30B8A8; font-weight:600; }
+
+/* liquid bubble indicator */
+#nav-bubble { position:absolute; bottom:6px; width:8px; height:8px; border-radius:50%; background:linear-gradient(135deg, #4DE0D4, #2EB8A0); box-shadow:0 0 10px rgba(45,200,180,0.6), 0 0 20px rgba(45,200,180,0.25); pointer-events:none; z-index:0; will-change:left; }
+#nav-bubble.landed { animation:bubbleLand 0.45s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes bubbleLand { 0% { transform:scale(1); } 40% { transform:scale(2.2); opacity:0.7; } 100% { transform:scale(1); opacity:1; } }
+
+/* spring bounce on icon */
+.nav-item.bounce .icon-wrap { animation:iconBounce 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes iconBounce { 0% { transform:scale(0.7); } 50% { transform:scale(1.22); } 100% { transform:scale(1); } }
+
+#splash { position:absolute; top:0; left:0; width:100%; height:100%; z-index:200; transition:transform 1s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.8s ease; overflow:hidden; }
+#splash.done { transform:translateY(-100%); opacity:0; pointer-events:none; }
+#splash-grain { position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; }
+#splash-fish { position:absolute; top:0; left:0; width:100%; height:50%; z-index:2; }
+.splash-text { position:absolute; top:52%; left:0; width:100%; z-index:3; text-align:center; padding:0 40px; }
+.splash-line { font-size:22px; color:#FFFFFF; font-weight:700; letter-spacing:4px; line-height:2; text-shadow:0 0 20px rgba(255,255,255,0.5), 0 3px 12px rgba(0,0,0,0.35); opacity:0; transform:translateY(24px); animation:splashLineUp 0.7s ease forwards; }
+.splash-line:nth-child(1) { animation-delay: 0.6s; }
+.splash-line:nth-child(2) { animation-delay: 1.2s; }
+.splash-line:nth-child(3) { animation-delay: 1.8s; }
+.splash-line:nth-child(4) { animation-delay: 2.4s; }
+@keyframes splashLineUp { to { opacity:1; transform:translateY(0); } }
+
+.splash-hold-area { position:absolute; bottom:50px; left:50%; transform:translateX(-50%); z-index:4; }
+.splash-start-btn { padding:14px 48px; border-radius:50px; background:rgba(255,255,255,0.14); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1.5px solid rgba(255,255,255,0.35); color:#FFFFFF; font-size:16px; font-weight:600; cursor:pointer; transition:all 0.3s; user-select:none; -webkit-user-select:none; text-shadow:0 0 10px rgba(255,255,255,0.3), 0 2px 6px rgba(0,0,0,0.25); letter-spacing:2px; }
+.splash-start-btn:active { background:rgba(255,255,255,0.28); transform:scale(0.96); }
+
+.card { background:rgba(255,255,255,0.22); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.30); border-radius:26px; box-shadow:0 0 18px rgba(45,200,180,0.22), 0 0 40px rgba(45,200,180,0.08), 0 8px 24px rgba(32,94,102,0.08); padding:24px; margin:16px; position:relative; overflow:hidden; }
+.card-title { font-size:18px; font-weight:600; color:rgba(255,255,255,0.88); margin-bottom:12px; }
+.card-sub { font-size:13px; color:rgba(255,255,255,0.62); line-height:1.6; }
+
+.btn-capsule { display:inline-block; padding:14px 36px; border-radius:50px; background:linear-gradient(90deg, #56C2B4 0%, #39A9B4 100%); color:#FFFFFF; font-size:15px; font-weight:500; border:none; cursor:pointer; box-shadow:0 4px 15px rgba(48,162,176,0.35), 0 0 0 0 rgba(86,194,180,0.4); animation:breathe 3s ease-in-out infinite; transition:transform 0.2s, box-shadow 0.2s; text-align:center; }
+.btn-capsule:active { transform:scale(0.96); }
+.btn-capsule-light { display:inline-block; padding:14px 36px; border-radius:50px; background:rgba(255,255,255,0.16); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1.5px solid rgba(255,255,255,0.35); color:#FFFFFF; font-size:15px; font-weight:500; cursor:pointer; box-shadow:0 4px 15px rgba(255,255,255,0.10); animation:breatheLight 3s ease-in-out infinite; transition:transform 0.2s, box-shadow 0.2s, background 0.2s; text-align:center; }
+.btn-capsule-light:active { transform:scale(0.96); background:rgba(255,255,255,0.30); }
+@keyframes breathe { 0%, 100% { transform:scale(1); box-shadow:0 0 16px rgba(45,200,180,0.35), 0 4px 15px rgba(48,162,176,0.35), 0 0 0 0 rgba(86,194,180,0.4); } 50% { transform:scale(1.02); box-shadow:0 0 24px rgba(45,200,180,0.50), 0 6px 20px rgba(48,162,176,0.45), 0 0 0 10px rgba(86,194,180,0); } }
+@keyframes breatheLight { 0%, 100% { box-shadow:0 0 12px rgba(45,200,180,0.18), 0 4px 15px rgba(255,255,255,0.10), 0 0 0 0 rgba(255,255,255,0.06); } 50% { box-shadow:0 0 22px rgba(45,200,180,0.30), 0 6px 20px rgba(255,255,255,0.20), 0 0 0 10px rgba(255,255,255,0); } }
+
+#home-page { padding-bottom:30px; }
+#particle-stage { width:100%; height:280px; position:relative; }
+.back-btn { position:absolute; top:26px; left:16px; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.22); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.35); cursor:pointer; z-index:20; display:flex; align-items:center; justify-content:center; padding:0; transition:background 0.25s; }
+.back-btn:active { background:rgba(255,255,255,0.4); }
+.back-btn svg { width:18px; height:18px; pointer-events:none; }
+.eco-toast { position:absolute; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(45,200,180,0.15); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(45,200,180,0.35); color:rgba(255,255,255,0.85); font-size:13px; font-weight:600; padding:8px 18px; border-radius:20px; z-index:20; pointer-events:none; opacity:0; transition:opacity 0.5s ease, transform 0.5s cubic-bezier(0.34,1.56,0.64,1); white-space:nowrap; }
+.eco-toast.show { opacity:1; transform:translateX(-50%) translateY(-4px); }
+#stage-canvas { width:100%; height:100%; }
+.home-stats { display:flex; gap:10px; margin:0 16px 16px; }
+.stat-card { flex:1; background:rgba(255,255,255,0.20); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.25); border-radius:18px; padding:14px 10px; text-align:center; box-shadow:0 0 10px rgba(45,200,180,0.15), 0 0 25px rgba(45,200,180,0.05); }
+.stat-card .data-num { font-size:24px; font-weight:700; color:rgba(255,255,255,0.90); line-height:1; margin-bottom:5px; }
+.stat-card .data-label { font-size:10px; color:rgba(255,255,255,0.55); line-height:1.3; }
+.eco-section { margin:0 16px 16px; }
+.eco-list-title { font-size:13px; color:rgba(255,255,255,0.60); font-weight:500; margin-bottom:10px; padding-left:2px; }
+.eco-item { background:rgba(255,255,255,0.16); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.22); border-radius:14px; padding:14px 16px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 0 8px rgba(45,200,180,0.10); }
+.eco-left { display:flex; align-items:center; gap:10px; font-size:13px; color:rgba(255,255,255,0.78); }
+.eco-bullet { width:7px; height:7px; border-radius:50%; background:#30B8A8; flex-shrink:0; box-shadow:0 0 6px rgba(48,184,168,0.5); }
+.eco-right { font-size:14px; font-weight:600; color:rgba(255,255,255,0.88); white-space:nowrap; }
+
+.home-data { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px; }
+.data-block { background:rgba(255,255,255,0.20); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.25); border-radius:20px; padding:18px 14px; text-align:center; box-shadow:0 0 10px rgba(45,200,180,0.15), 0 0 25px rgba(45,200,180,0.05), 0 4px 16px rgba(32,94,102,0.05); }
+.data-num { font-size:28px; font-weight:700; color:rgba(255,255,255,0.90); line-height:1; margin-bottom:6px; }
+.data-label { font-size:11px; color:rgba(255,255,255,0.58); }
+.data-block.full { grid-column:1 / -1; }
+
+.medal-row { display:flex; gap:10px; margin:16px; justify-content:center; }
+.medal { width:56px; height:56px; border-radius:50%; background:rgba(255,255,255,0.18); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.20); display:flex; align-items:center; justify-content:center; font-size:24px; transition:all 0.4s; filter:grayscale(1); opacity:0.4; }
+.medal.unlocked { background:linear-gradient(135deg, #62CBB7, #30A2B0); filter:none; box-shadow:0 4px 12px rgba(48,162,176,0.3); }
+
+#quiz-page { display:flex; flex-direction:column; align-items:stretch; padding:0 12px 90px; }
+.quiz-wrap { margin-top:auto; margin-bottom:auto; width:100%; }
+.quiz-progress { display:flex; gap:6px; margin-bottom:16px; }
+.quiz-progress .dot { flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,0.22); transition:background 0.3s; }
+.quiz-progress .dot.done { background:linear-gradient(90deg, #56C2B4, #39A9B4); }
+.quiz-stage { margin:0 0 14px; background:rgba(255,255,255,0.18); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.25); border-radius:20px; box-shadow:0 0 14px rgba(45,200,180,0.18), 0 0 28px rgba(45,200,180,0.05); overflow:hidden; position:relative; }
+.quiz-stage.glow { animation:quizStageGlow 0.8s ease-out; }
+@keyframes quizStageGlow { 0% { box-shadow:0 0 24px rgba(45,200,180,0.7), 0 0 44px rgba(45,200,180,0.35); border-color:rgba(45,200,180,0.6); } 100% { box-shadow:0 0 14px rgba(45,200,180,0.18), 0 0 28px rgba(45,200,180,0.05); border-color:rgba(255,255,255,0.25); } }
+#quiz-stage-canvas { display:block; width:100%; height:190px; }
+.quiz-level-badge { position:absolute; top:12px; right:14px; background:rgba(45,200,180,0.25); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); border:1px solid rgba(45,200,180,0.4); color:rgba(255,255,255,0.9); font-size:12px; font-weight:600; padding:4px 12px; border-radius:12px; z-index:5; pointer-events:none; transition:all 0.4s; }
+.quiz-level-badge.pulse { animation:badgePulse 0.6s ease-out; }
+@keyframes badgePulse { 0% { transform:scale(1.3); background:rgba(45,200,180,0.45); } 100% { transform:scale(1); background:rgba(45,200,180,0.25); } }
+.quiz-card { background:rgba(255,255,255,0.22); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.30); border-radius:26px; padding:24px; box-shadow:0 0 18px rgba(45,200,180,0.22), 0 0 40px rgba(45,200,180,0.08), 0 8px 24px rgba(32,94,102,0.06); margin-bottom:16px; }
+.quiz-question { font-size:17px; font-weight:600; color:rgba(255,255,255,0.88); margin-bottom:20px; line-height:1.6; }
+.quiz-option { padding:14px 18px; border-radius:16px; border:1.5px solid rgba(255,255,255,0.28); margin-bottom:10px; cursor:pointer; transition:all 0.3s; font-size:14px; color:rgba(255,255,255,0.82); background:rgba(255,255,255,0.16); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+.quiz-option:hover { border-color:rgba(255,255,255,0.55); background:rgba(255,255,255,0.26); }
+.quiz-option.selected-right { border-color:#30A2B0; background:rgba(48,162,176,0.08); }
+.quiz-option.selected-wrong { animation:shakeRed 0.3s; border-color:#FF4D4D; background:rgba(255,77,77,0.06); }
+@keyframes shakeRed { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+.quiz-result { text-align:center; padding:40px 20px; }
+.quiz-result .level-badge { width:100px; height:100px; border-radius:50%; background:linear-gradient(135deg, #62CBB7, #30A2B0); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:36px; color:#FFF; font-weight:700; box-shadow:0 8px 25px rgba(48,162,176,0.35); }
+
+#custom-page { padding:20px 16px 90px; }
+#editor-canvas { width:100%; height:280px; background:rgba(255,255,255,0.15); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-radius:20px; border:1.5px dashed rgba(255,255,255,0.35); margin-bottom:16px; cursor:crosshair; touch-action:none; }
+.tool-panel { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:16px; }
+.tool-btn { background:rgba(255,255,255,0.18); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1.5px solid rgba(255,255,255,0.28); border-radius:14px; padding:10px; font-size:12px; color:rgba(255,255,255,0.80); cursor:pointer; text-align:center; transition:all 0.2s; }
+.tool-btn.active { border-color:#30A2B0; color:#30A2B0; background:rgba(48,162,176,0.10); }
+.slider-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:12px; color:rgba(255,255,255,0.72); }
+.dome-fs-confirm { position:absolute; bottom:30px; left:50%; transform:translateX(-50%); z-index:5; padding:10px 24px; border-radius:50px; background:rgba(255,255,255,0.22); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.35); color:#fff; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.15); transition:transform 0.2s, background 0.2s; }
+.dome-fs-confirm:active { transform:translateX(-50%) scale(0.95); background:rgba(255,255,255,0.38); }
+.slider-row input[type=range] { flex:1; accent-color:#30A2B0; }
+.hue-preview { width:22px; height:22px; border-radius:50%; border:2px solid rgba(48,162,176,0.6); flex-shrink:0; transition:background 0.15s; }
+.palette { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.color-swatch { width:32px; height:32px; border-radius:50%; cursor:pointer; border:3px solid transparent; transition:transform 0.2s; }
+.color-swatch.active { border-color:#2D404E; transform:scale(1.15); }
+/* ===== Dome Gallery ===== */
+.dome-area { position:relative; width:100%; height:150px; margin-bottom:12px; border-radius:20px; overflow:hidden; background:rgba(255,255,255,0.06); touch-action:none; user-select:none; -webkit-user-select:none; }
+.dome-stage { width:100%; height:100%; perspective:900px; perspective-origin:50% 50%; }
+.dome-sphere { width:100%; height:100%; position:relative; transform-style:preserve-3d; will-change:transform; }
+.dome-item { position:absolute; top:-999px; bottom:-999px; left:-999px; right:-999px; margin:auto; transform-style:preserve-3d; backface-visibility:hidden; transition:transform 0.3s; }
+.dome-item-img { position:absolute; inset:5px; border-radius:10px; overflow:hidden; cursor:pointer; backface-visibility:hidden; -webkit-tap-highlight-color:transparent; }
+.dome-item-img img { width:100%; height:100%; object-fit:cover; pointer-events:none; backface-visibility:hidden; }
+.dome-overlay-radial { position:absolute; inset:0; z-index:2; pointer-events:none; background:radial-gradient(ellipse at center, transparent 55%, rgba(18,15,23,0.55) 100%); }
+.dome-overlay-blur { position:absolute; inset:0; z-index:3; pointer-events:none; -webkit-mask-image:radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,1) 88%); mask-image:radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,1) 88%); backdrop-filter:blur(2px); }
+.dome-edge-top, .dome-edge-bottom { position:absolute; left:0; right:0; height:30px; z-index:4; pointer-events:none; }
+.dome-edge-top { top:0; background:linear-gradient(to bottom, rgba(18,15,23,0.6), transparent); }
+.dome-edge-bottom { bottom:0; background:linear-gradient(to top, rgba(18,15,23,0.6), transparent); }
+
+/* Dome Viewer (fullscreen dome) */
+.dome-viewer { position:absolute; top:0; left:0; width:100%; height:100%; z-index:9999; pointer-events:none; opacity:0; transition:opacity 0.35s; }
+.dome-viewer.active { pointer-events:auto; opacity:1; }
+.dome-scrim { position:absolute; inset:0; z-index:0; background:linear-gradient(135deg, #62CBB7 0%, #30A2B0 100%); }
+#dome-fs-canvas { position:absolute; inset:50px 16px 90px 16px; z-index:1; width:calc(100% - 32px); height:calc(100% - 140px); border-radius:16px; touch-action:none; }
+.dome-enlarge-close { position:absolute; top:16px; right:16px; width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,0.20); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.30); color:#fff; font-size:20px; cursor:pointer; z-index:5; display:flex; align-items:center; justify-content:center; transition:background 0.2s; }
+.dome-enlarge-close:active { background:rgba(255,255,255,0.38); }
+.dome-fs-count { position:absolute; bottom:76px; left:50%; transform:translateX(-50%); z-index:5; padding:8px 22px; border-radius:20px; background:rgba(255,255,255,0.18); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.25); color:#fff; font-size:14px; font-weight:500; letter-spacing:1px; box-shadow:0 2px 8px rgba(0,0,0,0.10); }
+.dome-fs-btn { position:absolute; top:6px; right:6px; z-index:6; width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.22); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.3); color:#fff; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.2s; }
+.dome-fs-btn:active { background:rgba(255,255,255,0.42); }
+#anim-page { display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(135deg, #62CBB7 0%, #30A2B0 100%); overflow:hidden; }
+.mfg-wrap { display:flex; flex-direction:column; align-items:center; width:100%; }
+.mfg-ring-area { position:relative; width:220px; height:220px; margin-bottom:12px; }
+.mfg-ring-svg { width:100%; height:100%; }
+.mfg-ring-track { fill:none; stroke:rgba(255,255,255,0.13); stroke-width:5; }
+.mfg-ring-fill { fill:none; stroke:#4DE0D4; stroke-width:5; stroke-linecap:round; transition:none; }
+.mfg-center-wrap { position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:110px; height:110px; display:flex; align-items:center; justify-content:center; }
+.mfg-shell-icon { font-size:42px; position:relative; z-index:2; pointer-events:none; }
+#mfg-particle-orbit { position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:110px; height:110px; z-index:1; pointer-events:none; }
+.mfg-percent { font-size:38px; font-weight:700; color:#FFFFFF; margin-bottom:20px; text-shadow:0 2px 8px rgba(0,0,0,0.12); letter-spacing:1px; }
+.mfg-step-list { width:100%; max-width:260px; margin-bottom:16px; }
+.mfg-step-item { display:flex; align-items:center; gap:10px; padding:8px 14px; font-size:13px; color:rgba(255,255,255,0.40); transition:color 0.2s; }
+.mfg-step-item.highlight { color:#4DE0D4; font-weight:500; }
+.mfg-step-dot { width:6px; height:6px; border-radius:50%; background:transparent; transition:background 0.2s, box-shadow 0.2s; flex-shrink:0; }
+.mfg-step-item.highlight .mfg-step-dot { background:#4DE0D4; box-shadow:0 0 6px rgba(77,224,212,0.5); }
+.mfg-status-text { font-size:13px; color:rgba(255,255,255,0.50); text-align:center; }
+#bag-canvas { width:100%; height:100%; }
+.bag-done-btn { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); z-index:5; padding:12px 36px; border-radius:50px; background:rgba(255,255,255,0.22); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.35); color:#fff; font-size:15px; font-weight:600; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,0.15); transition:opacity 0.3s, background 0.2s; opacity:0; pointer-events:none; }
+.bag-done-btn.show { opacity:1; pointer-events:auto; }
+.bag-done-btn:active { background:rgba(255,255,255,0.38); }
+.page.slide-up-out { animation:pgSlideUpOut 0.3s ease-out forwards; }
+@keyframes pgSlideUpOut { 0%{opacity:1; transform:translateX(0) translateY(0);} 100%{opacity:0; transform:translateX(0) translateY(-35px);} }
+
+#share-page { padding:20px 16px 90px; }
+.share-preview { width:100%; height:280px; background:rgba(255,255,255,0.20); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.28); border-radius:26px; box-shadow:0 0 18px rgba(45,200,180,0.22), 0 0 40px rgba(45,200,180,0.08), 0 8px 24px rgba(32,94,102,0.06); display:flex; align-items:center; justify-content:center; margin-bottom:20px; position:relative; overflow:hidden; }
+#qr-canvas { width:160px; height:160px; }
+.share-data { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+.share-actions { display:flex; gap:12px; }
+.share-actions .btn-capsule, .share-actions .btn-capsule-light { flex:1; padding:14px 0; font-size:14px; }
+
+.text-center { text-align:center; }
+.mt-20 { margin-top:20px; }
+.mb-20 { margin-bottom:20px; }
+</style>
+</head>
+<body>
+<!-- DEBUG: if you see this, HTML renders -->
+<div id="phone-frame">
+<div id="phone-screen">
+<div id="err-overlay" style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;z-index:999;background:rgba(0,0,0,0.85);color:#FF6B6B;font-size:13px;padding:30px;overflow-y:auto;white-space:pre-wrap;font-family:monospace;"></div>
+<canvas id="bg-canvas"></canvas>
+
+<div id="splash">
+<canvas id="splash-grain"></canvas>
+<canvas id="splash-fish"></canvas>
+<div class="splash-text" id="splash-text">
+<div class="splash-line">撷海畔残贝</div>
+<div class="splash-line">化流动粒子</div>
+<div class="splash-line">以数字匠心</div>
+<div class="splash-line">续写蔚蓝生态诗篇</div>
+</div>
+<div class="splash-hold-area">
+<button class="splash-start-btn" id="splash-start-btn" onclick="app.skipSplash()">点击开始</button>
+</div>
+</div>
+
+<div class="page active" id="home-page">
+<button class="back-btn" onclick="app.backToSplash()"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div style="padding:31px 16px 8px; text-align:center;">
+<h2 style="font-size:20px; color:#FFFFFF; font-weight:600; text-shadow:0 2px 8px rgba(0,0,0,0.1);">贡献查看</h2>
+</div>
+<div id="particle-stage"><canvas id="stage-canvas"></canvas></div>
+<div class="home-stats">
+<div class="stat-card"><div class="data-num" data-target="2.4">0</div><div class="data-label">投入废弃壳 (kg)</div></div>
+<div class="stat-card"><div class="data-num" data-target="8">0</div><div class="data-label">已制纪念章</div></div>
+<div class="stat-card"><div class="data-num" data-target="1.2">0</div><div class="data-label">减少CO₂ (kg)</div></div>
+</div>
+<div class="eco-section">
+<div class="eco-list-title">生态贡献明细</div>
+<div class="eco-item"><div class="eco-left"><span class="eco-bullet"></span>相当于恢复了生态环境</div><div class="eco-right">+48 cm²</div></div>
+<div class="eco-item"><div class="eco-left"><span class="eco-bullet"></span>为鱼群提供了栖息地</div><div class="eco-right">+1 种鱼</div></div>
+<div class="eco-item"><div class="eco-left"><span class="eco-bullet"></span>减少了填埋土地占用</div><div class="eco-right">-0.02 m³</div></div>
+</div>
+<div class="text-center mt-20">
+<button class="btn-capsule-light" onclick="app.goQuiz()">制作我的纪念品</button>
+</div>
+</div>
+
+<div class="page" id="quiz-page">
+<button class="back-btn" onclick="app.switchPage('home-page')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div class="quiz-wrap">
+<div style="padding:31px 16px 8px; text-align:center;">
+<h2 style="font-size:20px; color:#FFFFFF; font-weight:600;">答题等级</h2>
+</div>
+<div class="quiz-stage" id="quiz-stage">
+<canvas id="quiz-stage-canvas"></canvas>
+<div class="quiz-level-badge" id="quiz-level-badge">等待答题...</div>
+</div>
+<div class="quiz-progress" id="quiz-progress"></div>
+<div id="quiz-container"></div>
+</div>
+</div>
+
+<div class="page" id="custom-page">
+<button class="back-btn" onclick="app.switchPage('home-page')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div style="padding:31px 16px 8px; text-align:center;">
+<h2 style="font-size:20px; color:#FFFFFF; font-weight:600;">个性化定制</h2>
+</div>
+<canvas id="editor-canvas" width="343" height="280"></canvas>
+<div style="padding:0 8px;">
+<p style="font-size:12px; color:rgba(255,255,255,0.60); margin-bottom:8px;">选择图案（点击进入全屏浏览，点选图案直接放到画布）</p>
+<div class="dome-area" id="dome-area">
+<div class="dome-stage"><div class="dome-sphere" id="dome-sphere"></div></div>
+<div class="dome-overlay-radial"></div>
+<div class="dome-overlay-blur"></div>
+<div class="dome-edge-top"></div>
+<div class="dome-edge-bottom"></div>
+<button class="dome-fs-btn" id="dome-fs-btn" title="全屏选择">⛶</button>
+</div>
+<div class="slider-row"><span>大小</span><input type="range" id="size-slider" min="20" max="400" value="60"></div>
+<div class="slider-row"><span>模糊</span><input type="range" id="blur-slider" min="0" max="10" value="0"></div>
+<div class="slider-row"><span>粒子</span><input type="range" id="particle-slider" min="0" max="100" value="0"></div>
+<div class="slider-row"><span>色相</span><input type="range" id="bg-hue-slider" min="0" max="360" value="200"><span class="hue-preview" id="hue-preview"></span></div>
+	<div class="slider-row"><span>饱和</span><input type="range" id="bg-sat-slider" min="10" max="80" value="40"></div>
+	<div class="slider-row"><span>亮度</span><input type="range" id="bg-lit-slider" min="60" max="95" value="90"></div>
+<div style="display:flex; gap:12px; margin-bottom:12px;">
+<button class="tool-btn" onclick="app.clearEditor()" style="flex:1;">清除画布</button>
+<button class="tool-btn" onclick="app.deleteSelected()" style="flex:1;">删除选中</button>
+</div>
+<div class="text-center mt-20">
+<button class="btn-capsule-light" onclick="app.confirmCustom()">确定定制</button>
+</div>
+</div>
+</div>
+
+<div class="page" id="anim-page">
+<!-- Ring animation (quiz) -->
+<div class="mfg-wrap" id="mfg-wrap" style="display:none;">
+<div class="mfg-ring-area">
+<svg class="mfg-ring-svg" viewBox="0 0 200 200">
+<circle class="mfg-ring-track" cx="100" cy="100" r="80"/>
+<circle class="mfg-ring-fill" id="mfg-ring-fill" cx="100" cy="100" r="80"
+stroke-dasharray="502.65" stroke-dashoffset="502.65" transform="rotate(-90 100 100)"/>
+</svg>
+<div class="mfg-center-wrap">
+<canvas id="mfg-particle-orbit" width="110" height="110"></canvas>
+<span class="mfg-shell-icon">🐚</span>
+</div>
+</div>
+<div class="mfg-percent" id="mfg-percent">0%</div>
+<div class="mfg-step-list" id="mfg-step-list">
+<div class="mfg-step-item"><span class="mfg-step-dot"></span>预处理牡蛎壳粉</div>
+<div class="mfg-step-item"><span class="mfg-step-dot"></span>混合环保粘合剂</div>
+<div class="mfg-step-item"><span class="mfg-step-dot"></span>压制成型中</div>
+<div class="mfg-step-item"><span class="mfg-step-dot"></span>固化脱模中</div>
+</div>
+<p class="mfg-status-text" id="mfg-status-text">启动压制程序...</p>
+</div>
+<!-- Bag animation (custom) -->
+<canvas id="bag-canvas" style="display:none;"></canvas>
+<div class="bag-done-btn" id="bag-done-btn" onclick="app.onBagDone()">完成</div>
+</div>
+
+<div class="page" id="share-page">
+<button class="back-btn" onclick="app.switchPage('home-page')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+<div style="padding:31px 16px 8px; text-align:center;">
+<h2 style="font-size:20px; color:#FFFFFF; font-weight:600;">制作完成</h2>
+</div>
+<div class="share-preview" id="share-preview">
+<canvas id="qr-canvas" width="160" height="160"></canvas>
+<div style="position:absolute; bottom:12px; font-size:12px; color:rgba(255,255,255,0.55);">扫码溯源全流程</div>
+</div>
+<div class="share-data">
+<div class="data-block">
+<div class="data-num" data-target="35">0</div>
+<div class="data-label">消耗牡蛎粉末 (g)</div>
+</div>
+<div class="data-block">
+<div class="data-num" data-target="12">0</div>
+<div class="data-label">制作时长 (min)</div>
+</div>
+</div>
+<div class="share-actions">
+<button class="btn-capsule-light" onclick="app.saveImage()">保存效果图</button>
+<button class="btn-capsule-light" onclick="app.share()">一键分享</button>
+</div>
+<div class="text-center mt-20">
+<button class="btn-capsule-light" onclick="app.resetAll()">重回旅程</button>
+</div>
+</div>
+
+<div class="dome-viewer" id="dome-viewer">
+<div class="dome-scrim" id="dome-scrim"></div>
+<canvas id="dome-fs-canvas"></canvas>
+<button class="dome-enlarge-close" id="dome-enlarge-close">✕</button>
+<div class="dome-fs-count" id="dome-fs-count">已选 0/10</div>
+<button class="dome-fs-confirm" id="dome-fs-confirm">确认选择</button>
+</div>
+
+<div id="bottom-nav">
+<div id="nav-bubble"></div>
+<div class="nav-item active" data-page="home-page">
+<div class="icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
+<span class="nav-label">首页</span>
+</div>
+<div class="nav-item" data-page="quiz-page">
+<div class="icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div>
+<span class="nav-label">答题</span>
+</div>
+<div class="nav-item" data-page="custom-page">
+<div class="icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></div>
+<span class="nav-label">定制</span>
+</div>
+<div class="nav-item" data-page="anim-page">
+<div class="icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg></div>
+<span class="nav-label">封装</span>
+</div>
+<div class="nav-item" data-page="share-page">
+<div class="icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></div>
+<span class="nav-label">分享</span>
+</div>
+</div>
+<canvas id="click-spark"></canvas>
+</div>
+</div>
+
+<script>
+const state = {
+  currentPage: 'home-page',
+  quizLevel: 0,
+  unlockedPatterns: [0],
+  currentPattern: 0,
+  editorObjects: [],
+  selectedObj: null,
+  isDragging: false,
+  dragOffset: {x:0, y:0},
+  customColor: '#30A2B0',
+  customSize: 60,
+  customStroke: 2,
+  customBlur: 0,
+  customParticle: 0,
+  customBg: 'hsla(200, 40%, 90%, 0.92)',
+  shellWeight: 2847,
+  garbageReduced: 156,
+  participants: 42,
+};
+
+const patterns = [
+  {id:0, emoji:'💧', name:'水流纹理', level:1},
+  {id:1, emoji:'⭐', name:'海星', level:2},
+  {id:2, emoji:'🐬', name:'海豚', level:3},
+  {id:3, emoji:'🐙', name:'章鱼', level:4},
+  {id:4, emoji:'🐋', name:'鲸鱼', level:5},
+];
+const paletteColors = ['#30A2B0','#56C2B4','#2D404E','#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#FF8C42','#A855F7','#EC4899'];
+
+const clickSpark = {
+  canvas: null, ctx: null, sparks: [],
+  color: '#5dfff4', size: 12, radius: 20, count: 10, duration: 300,
+  init() {
+    this.canvas = document.getElementById('click-spark');
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+    this.resize();
+    const screen = document.getElementById('phone-screen');
+    screen.addEventListener('click', (e) => {
+      const r = this.canvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const now = performance.now();
+      for (let i = 0; i < this.count; i++) {
+        this.sparks.push({ x, y, angle: (2 * Math.PI * i) / this.count, startTime: now });
+      }
+    });
+    window.addEventListener('resize', () => this.resize());
+    this.loop();
+  },
+  resize() {
+    const p = this.canvas.parentElement;
+    if (!p) return;
+    this.canvas.width = p.offsetWidth;
+    this.canvas.height = p.offsetHeight;
+  },
+  loop() {
+    const draw = (ts) => {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.sparks = this.sparks.filter(s => {
+        const elapsed = ts - s.startTime;
+        if (elapsed >= this.duration) return false;
+        const t = elapsed / this.duration;
+        const eased = t * (2 - t);
+        const d = eased * this.radius;
+        const l = this.size * (1 - eased);
+        const cos = Math.cos(s.angle), sin = Math.sin(s.angle);
+        const x1 = s.x + d * cos, y1 = s.y + d * sin;
+        const x2 = s.x + (d + l) * cos, y2 = s.y + (d + l) * sin;
+        this.ctx.strokeStyle = this.color;
+        this.ctx.lineWidth = 2;
+        this.ctx.beginPath();
+        this.ctx.moveTo(x1, y1);
+        this.ctx.lineTo(x2, y2);
+        this.ctx.stroke();
+        return true;
+      });
+      requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
+};
+
+const app = {
+  init() {
+    this.setupNav();
+    this.setupBgCanvas();
+    this.setupSplashGrain();
+    this.setupSplashFish();
+    this.setupSplash();
+    this.setupHomeStage();
+    this.setupQuiz();
+    this.setupEditor();
+    this.setupAnim();
+    this.setupShare();
+    clickSpark.init();
+  },
+
+  switchPage(id) {
+    const viewer = document.getElementById('dome-viewer');
+    if (viewer && viewer.classList.contains('active')) this.closeDomeFullscreen();
+    document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.classList.add('leaving'); setTimeout(()=>p.classList.remove('leaving'), 500); });
+    const target = document.getElementById(id);
+    if(target) { target.classList.add('active'); state.currentPage = id; }
+    document.querySelectorAll('.nav-item').forEach(n => { n.classList.toggle('active', n.dataset.page === id); n.classList.remove('bounce'); });
+    const activeNav = document.querySelector('.nav-item.active');
+    if (activeNav) { activeNav.classList.remove('bounce'); void activeNav.offsetWidth; activeNav.classList.add('bounce'); }
+    if(id === 'home-page') setTimeout(() => this.animateCounters(), 300);
+    if(id === 'share-page') setTimeout(() => this.animateCounters(), 300);
+    if(id === 'custom-page') { this.domeSelected = []; this.updateFsCount(); this.buildDomeGallery(); this.redrawEditor(); }
+  },
+
+  setupNav() {
+    const nav = document.getElementById('bottom-nav');
+    const bubble = document.getElementById('nav-bubble');
+    if (!nav || !bubble) return;
+
+    let bx = 0, vx = 0;
+    const stiffness = 0.08, damping = 0.68;
+
+    const getTargetX = () => {
+      const active = nav.querySelector('.nav-item.active');
+      if (!active) return bx;
+      const ar = active.getBoundingClientRect();
+      const nr = nav.getBoundingClientRect();
+      return ar.left + ar.width / 2 - nr.left - 4;
+    };
+
+    // snap to initial position
+    bx = getTargetX();
+    bubble.style.left = bx + 'px';
+    let prevPage = state.currentPage;
+
+    const springLoop = () => {
+      const tx = getTargetX();
+      const ax = (tx - bx) * stiffness - vx * damping;
+      vx += ax;
+      bx += vx;
+      bubble.style.left = bx + 'px';
+      // detect landing
+      const curPage = state.currentPage;
+      if (curPage !== prevPage && Math.abs(vx) < 0.15 && Math.abs(tx - bx) < 0.5) {
+        prevPage = curPage;
+        bubble.classList.remove('landed');
+        void bubble.offsetWidth;
+        bubble.classList.add('landed');
+      }
+      requestAnimationFrame(springLoop);
+    };
+    requestAnimationFrame(springLoop);
+
+    nav.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => this.switchPage(item.dataset.page));
+    });
+  },
+
+  setupBgCanvas() {
+    const cvs = document.getElementById('bg-canvas');
+    const ctx = cvs.getContext('2d');
+    let w, h, particles = [];
+    const resize = () => { ctx.setTransform(1,0,0,1,0,0); w = cvs.width = cvs.offsetWidth * 2; h = cvs.height = cvs.offsetHeight * 2; ctx.scale(2,2); w/=2; h/=2; };
+    resize();
+    window.addEventListener('resize', resize);
+    for(let i=0;i<40;i++) particles.push({x:Math.random()*375, y:Math.random()*812, r:Math.random()*2+0.5, vy:Math.random()*0.3+0.1, vx:(Math.random()-0.5)*0.2, alpha:Math.random()*0.3+0.1, phase:Math.random()*Math.PI*2});
+    const draw = () => {
+      ctx.clearRect(0,0,w,h);
+      particles.forEach(p => {
+        p.y -= p.vy; p.x += p.vx; p.phase += 0.02;
+        if(p.y < -10) p.y = h + 10;
+        const a = p.alpha * (0.7 + 0.3*Math.sin(p.phase));
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fill();
+      });
+      requestAnimationFrame(draw);
+    };
+    draw();
+  },
+
+  setupSplashGrain() {
+    const cvs = document.getElementById('splash-grain');
+    const gl = cvs.getContext('webgl2', { alpha: true, antialias: false });
+    if (!gl) { cvs.style.display='none'; return; }
+
+    const vsSrc = `#version 300 es
+in vec2 position;
+void main(){gl_Position=vec4(position,0.,1.);}`;
+
+    const fsSrc = `#version 300 es
+precision highp float;
+uniform vec2 iResolution;
+uniform float iTime;
+uniform float uTimeSpeed;
+uniform float uColorBalance;
+uniform float uWarpStrength;
+uniform float uWarpFrequency;
+uniform float uWarpSpeed;
+uniform float uWarpAmplitude;
+uniform float uBlendAngle;
+uniform float uBlendSoftness;
+uniform float uRotationAmount;
+uniform float uNoiseScale;
+uniform float uGrainAmount;
+uniform float uGrainScale;
+uniform float uGrainAnimated;
+uniform float uContrast;
+uniform float uGamma;
+uniform float uSaturation;
+uniform vec2 uCenterOffset;
+uniform float uZoom;
+uniform vec3 uColor1;
+uniform vec3 uColor2;
+uniform vec3 uColor3;
+out vec4 fragColor;
+#define S(a,b,t) smoothstep(a,b,t)
+mat2 Rot(float a){float s=sin(a),c=cos(a);return mat2(c,-s,s,c);}
+vec2 hash(vec2 p){p=vec2(dot(p,vec2(2127.1,81.17)),dot(p,vec2(1269.5,283.37)));return fract(sin(p)*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);float n=mix(mix(dot(-1.+2.*hash(i+vec2(0,0)),f-vec2(0,0)),dot(-1.+2.*hash(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(-1.+2.*hash(i+vec2(0,1)),f-vec2(0,1)),dot(-1.+2.*hash(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);return.5+.5*n;}
+void mainImage(out vec4 o,vec2 C){
+float t=iTime*uTimeSpeed;
+vec2 uv=C/iResolution.xy;
+float ratio=iResolution.x/iResolution.y;
+vec2 tuv=uv-.5+uCenterOffset;
+tuv/=max(uZoom,.001);
+float degree=noise(vec2(t*.1,tuv.x*tuv.y)*uNoiseScale);
+tuv.y*=1./ratio;
+tuv*=Rot(radians((degree-.5)*uRotationAmount+180.));
+tuv.y*=ratio;
+float frequency=uWarpFrequency;
+float ws=max(uWarpStrength,.001);
+float amplitude=uWarpAmplitude/ws;
+float warpTime=t*uWarpSpeed;
+tuv.x+=sin(tuv.y*frequency+warpTime)/amplitude;
+tuv.y+=sin(tuv.x*(frequency*1.5)+warpTime)/(amplitude*.5);
+vec3 colLav=uColor1;
+vec3 colOrg=uColor2;
+vec3 colDark=uColor3;
+float b=uColorBalance;
+float s=max(uBlendSoftness,.0);
+mat2 blendRot=Rot(radians(uBlendAngle));
+float blendX=(tuv*blendRot).x;
+float edge0=-.3-b-s;
+float edge1=.2-b+s;
+float v0=.5-b+s;
+float v1=-.3-b-s;
+vec3 layer1=mix(colDark,colOrg,S(edge0,edge1,blendX));
+vec3 layer2=mix(colOrg,colLav,S(edge0,edge1,blendX));
+vec3 col=mix(layer1,layer2,S(v0,v1,tuv.y));
+vec2 grainUv=uv*max(uGrainScale,.001);
+if(uGrainAnimated>.5){grainUv+=vec2(iTime*.05);}
+float grain=fract(sin(dot(grainUv,vec2(12.9898,78.233)))*43758.5453);
+col+=(grain-.5)*uGrainAmount;
+col=(col-.5)*uContrast+.5;
+float luma=dot(col,vec3(.2126,.7152,.0722));
+col=mix(vec3(luma),col,uSaturation);
+col=pow(max(col,0.),vec3(1./max(uGamma,.001)));
+col=clamp(col,0.,1.);
+o=vec4(col,1.);
+}
+void main(){vec4 o=vec4(0.);mainImage(o,gl_FragCoord.xy);fragColor=o;}`;
+
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn('Shader err:', gl.getShaderInfoLog(s)); gl.deleteShader(s); return null; }
+      return s;
+    }
+    const vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+    const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return;
+    const program = gl.createProgram();
+    gl.attachShader(program, vs); gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { console.warn('Link err:', gl.getProgramInfoLog(program)); return; }
+    gl.useProgram(program);
+
+    const UL = name => gl.getUniformLocation(program, name);
+    const u = {
+      iTime: UL('iTime'), iResolution: UL('iResolution'),
+      uTimeSpeed: UL('uTimeSpeed'), uColorBalance: UL('uColorBalance'),
+      uWarpStrength: UL('uWarpStrength'), uWarpFrequency: UL('uWarpFrequency'),
+      uWarpSpeed: UL('uWarpSpeed'), uWarpAmplitude: UL('uWarpAmplitude'),
+      uBlendAngle: UL('uBlendAngle'), uBlendSoftness: UL('uBlendSoftness'),
+      uRotationAmount: UL('uRotationAmount'), uNoiseScale: UL('uNoiseScale'),
+      uGrainAmount: UL('uGrainAmount'), uGrainScale: UL('uGrainScale'),
+      uGrainAnimated: UL('uGrainAnimated'), uContrast: UL('uContrast'),
+      uGamma: UL('uGamma'), uSaturation: UL('uSaturation'),
+      uCenterOffset: UL('uCenterOffset'), uZoom: UL('uZoom'),
+      uColor1: UL('uColor1'), uColor2: UL('uColor2'), uColor3: UL('uColor3')
+    };
+
+    const hexToRgb = h => { const r=/^#?([a-f0-9]{2})([a-f0-9]{2})([a-f0-9]{2})$/i.exec(h); if(!r)return[1,1,1]; return[parseInt(r[1],16)/255,parseInt(r[2],16)/255,parseInt(r[3],16)/255]; };
+
+    gl.uniform1f(u.uTimeSpeed, 1.7);
+    gl.uniform1f(u.uColorBalance, 0);
+    gl.uniform1f(u.uWarpStrength, 1);
+    gl.uniform1f(u.uWarpFrequency, 9.7);
+    gl.uniform1f(u.uWarpSpeed, 3.5);
+    gl.uniform1f(u.uWarpAmplitude, 50);
+    gl.uniform1f(u.uBlendAngle, 0);
+    gl.uniform1f(u.uBlendSoftness, 0.05);
+    gl.uniform1f(u.uRotationAmount, 500);
+    gl.uniform1f(u.uNoiseScale, 2);
+    gl.uniform1f(u.uGrainAmount, 0.17);
+    gl.uniform1f(u.uGrainScale, 2.5);
+    gl.uniform1f(u.uGrainAnimated, 0);
+    gl.uniform1f(u.uContrast, 1.5);
+    gl.uniform1f(u.uGamma, 1);
+    gl.uniform1f(u.uSaturation, 1);
+    gl.uniform2f(u.uCenterOffset, -0.27, 0);
+    gl.uniform1f(u.uZoom, 1.05);
+    const c1=hexToRgb('#3b7f86'), c2=hexToRgb('#498fac'), c3=hexToRgb('#97cbcf');
+    gl.uniform3fv(u.uColor1, c1); gl.uniform3fv(u.uColor2, c2); gl.uniform3fv(u.uColor3, c3);
+
+    const verts = new Float32Array([-1,-1, 3,-1, -1,3]);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+    const posLoc = 0;
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+    const t0 = performance.now();
+    this._splashRender = (t) => {
+      const pr = Math.min(window.devicePixelRatio||1, 2);
+      const pw = Math.floor(cvs.clientWidth * pr);
+      const ph = Math.floor(cvs.clientHeight * pr);
+      if (cvs.width !== pw || cvs.height !== ph) {
+        cvs.width = pw; cvs.height = ph;
+        gl.viewport(0, 0, pw, ph);
+        gl.uniform2f(u.iResolution, pw, ph);
+      }
+      gl.uniform1f(u.iTime, (t - t0) * 0.001);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!this._splashDone) requestAnimationFrame(this._splashRender);
+    };
+    requestAnimationFrame(this._splashRender);
+  },
+
+  setupSplashFish() {
+    const cvs = document.getElementById('splash-fish');
+    const ctx = cvs.getContext('2d');
+    let w, h, mx = -500, my = -500;
+    const resize = () => { ctx.setTransform(1,0,0,1,0,0); w = cvs.width = cvs.offsetWidth * 2; h = cvs.height = cvs.offsetHeight * 2; ctx.scale(2,2); w/=2; h/=2; };
+    resize();
+
+    // Track mouse
+    cvs.addEventListener('mousemove', e => { const r=cvs.getBoundingClientRect(); mx=e.clientX-r.left; my=e.clientY-r.top; });
+    cvs.addEventListener('mouseleave', () => { mx=-500; my=-500; });
+    cvs.addEventListener('touchmove', e => { e.preventDefault(); const r=cvs.getBoundingClientRect(); mx=e.touches[0].clientX-r.left; my=e.touches[0].clientY-r.top; }, {passive:false});
+    cvs.addEventListener('touchend', () => { mx=-500; my=-500; });
+
+    // School of particle fish
+    const N = 22;
+    const fish = [];
+    for(let i=0;i<N;i++){
+      // Each fish has a particle cloud defined by body segments + scatter
+      const segments = [];
+      const size = 18 + Math.random()*12;
+      const segCount = 8 + Math.floor(Math.random()*4);
+      for(let j=0;j<segCount;j++){
+        const t = j/segCount;
+        // Body shape: wider in middle, narrow at ends
+        const bx = (t-0.5)*size*0.7; // spread along body axis
+        const bodyW = Math.sin(t*Math.PI)*size*0.22;
+        const by = (Math.random()-0.5)*bodyW*2;
+        const br = 2 + Math.random()*2.5;
+        segments.push({bx, by, br, phase:Math.random()*Math.PI*2});
+      }
+      // Tail particles
+      const tailParticles = [];
+      const tpCount = 3 + Math.floor(Math.random()*3);
+      for(let j=0;j<tpCount;j++){
+        const tx = -size*0.4 - Math.random()*size*0.3;
+        const ty = (Math.random()-0.5)*size*0.25;
+        tailParticles.push({tx, ty, r:1.5+Math.random()*2});
+      }
+
+      fish.push({
+        x: w/2 + (Math.random()-0.5)*160,
+        y: h/2 + (Math.random()-0.5)*100,
+        vx: (Math.random()-0.5)*0.6,
+        vy: (Math.random()-0.5)*0.6,
+        size, segments, tailParticles,
+        phase: Math.random()*Math.PI*2,
+        colorAlpha: 0.45 + Math.random()*0.4,
+      });
+    }
+
+    function drawFish(f, ctx, t) {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      const angle = Math.atan2(f.vy, f.vx);
+      ctx.rotate(angle);
+
+      // Tail particles
+      f.tailParticles.forEach(p => {
+        const br = p.r + Math.sin(t*3 + p.tx*5)*0.6;
+        ctx.beginPath(); ctx.arc(p.tx, p.ty, br, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(255,255,255,${f.colorAlpha*0.5 + Math.sin(t*2+f.phase)*0.2})`;
+        ctx.fill();
+      });
+
+      // Body particles
+      f.segments.forEach(s => {
+        const br = s.br + Math.sin(t*2.5 + s.phase)*0.7;
+        ctx.beginPath(); ctx.arc(s.bx, s.by, br, 0, Math.PI*2);
+        const glow = 0.55 + Math.sin(t*1.8 + s.phase)*0.25;
+        ctx.fillStyle = `rgba(255,255,255,${f.colorAlpha*glow})`;
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    const draw = () => {
+      if(document.getElementById('splash').classList.contains('done')) return;
+      ctx.clearRect(0,0,w,h);
+      const t = performance.now()*0.001;
+
+      fish.forEach(f => {
+        // Flocking forces (reduced strength)
+        let alignX=0, alignY=0, sepX=0, sepY=0, cohX=0, cohY=0;
+        let neighbors=0;
+        fish.forEach(o => {
+          if(o===f) return;
+          const dx=o.x-f.x, dy=o.y-f.y, d=Math.sqrt(dx*dx+dy*dy);
+          if(d<90){
+            // Separation
+            if(d<30){ sepX-=dx/d*(30-d)*0.5; sepY-=dy/d*(30-d)*0.5; }
+            // Alignment
+            alignX+=o.vx; alignY+=o.vy;
+            // Cohesion
+            cohX+=o.x; cohY+=o.y;
+            neighbors++;
+          }
+        });
+        if(neighbors>0){
+          f.vx+=((alignX/neighbors-f.vx)*0.008 + (cohX/neighbors-f.x)*0.0001 + sepX*0.004);
+          f.vy+=((alignY/neighbors-f.vy)*0.008 + (cohY/neighbors-f.y)*0.0001 + sepY*0.004);
+        }
+
+        // Mouse interaction - gentle repulsion
+        const mdx=mx-f.x, mdy=my-f.y, md=Math.sqrt(mdx*mdx+mdy*mdy);
+        if(md<100){
+          f.vx-=(mdx/md)*(100-md)*0.003;
+          f.vy-=(mdy/md)*(100-md)*0.003;
+        }
+
+        // Gentle flow toward center
+        const fx=w/2-f.x, fy=h/2-f.y;
+        f.vx+=fx*0.00003; f.vy+=fy*0.00003;
+
+        // Speed clamp (much lower max)
+        const spd=Math.sqrt(f.vx*f.vx+f.vy*f.vy);
+        const maxSpd=0.65, minSpd=0.12;
+        if(spd>maxSpd){ f.vx=f.vx/spd*maxSpd; f.vy=f.vy/spd*maxSpd; }
+        if(spd<minSpd && spd>0){ f.vx=f.vx/spd*minSpd; f.vy=f.vy/spd*minSpd; }
+
+        // Update position
+        f.x+=f.vx; f.y+=f.vy;
+        if(f.x<-30)f.x=w+30; if(f.x>w+30)f.x=-30;
+        if(f.y<-30)f.y=h+30; if(f.y>h+30)f.y=-30;
+
+        // Slow wander
+        f.phase+=0.02;
+        f.vx+=Math.cos(f.phase)*0.008;
+        f.vy+=Math.sin(f.phase)*0.008;
+
+        drawFish(f, ctx, t);
+      });
+
+      // Floating micro-bubbles (slower)
+      for(let b=0;b<8;b++){
+        const bx=w/2+Math.sin(t*0.4+b*1.3)*90+Math.cos(b*2.1)*35;
+        const by=h/2+Math.cos(t*0.3+b*1.1)*65+Math.sin(b*1.5)*30;
+        const br=1.5+Math.sin(t*0.6+b)*1.2;
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI*2);
+        ctx.fillStyle=`rgba(255,255,255,0.3)`; ctx.fill();
+      }
+
+      requestAnimationFrame(draw);
+    };
+    draw();
+  },
+
+  setupSplash() {
+    this._splashDone = false;
+  },
+
+  backToSplash() {
+    this._splashDone = false;
+    document.getElementById('splash').classList.remove('done');
+  },
+
+  skipSplash() {
+    if(this._splashDone) return;
+    this._splashDone = true;
+    document.getElementById('splash').classList.add('done');
+    this.animateCounters();
+  },
+
+  /* ========== Home Stage ========== */
+  homeParticles: [],
+  homePhase: 'crush',
+  homeAnimTime: 0,
+  homeMx: -1000,
+  homeMy: -1000,
+  newFishState: 'hidden',
+  newFishGlowStart: 0,
+  fishCenters: [],
+
+  setupHomeStage() {
+    const cvs = document.getElementById('stage-canvas');
+    const ctx = cvs.getContext('2d');
+    let w, h;
+    const resize = () => { ctx.setTransform(1,0,0,1,0,0); w = cvs.width = cvs.offsetWidth * 2; h = cvs.height = cvs.offsetHeight * 2; ctx.scale(2,2); w/=2; h/=2; };
+    resize();
+    window.addEventListener('resize', resize);
+    for(let i=0;i<200;i++) this.homeParticles.push({x:w/2+Math.random()*60-30, y:h/2+Math.random()*60-30, vx:(Math.random()-0.5)*6, vy:(Math.random()-0.5)*6, r:Math.random()*2+1, life:Math.random(), targetX:0, targetY:0, fishIndex:0});
+    this.assignHomeTargets(w, h);
+    cvs.addEventListener('mousemove', e => { const rect = cvs.getBoundingClientRect(); this.homeMx = (e.clientX - rect.left) * (w / rect.width); this.homeMy = (e.clientY - rect.top) * (h / rect.height); });
+    cvs.addEventListener('mouseleave', () => { this.homeMx = -1000; this.homeMy = -1000; });
+    cvs.addEventListener('click', () => { this.homePhase = 'crush'; this.homeAnimTime = 0; this.newFishState = 'hidden'; this.homeParticles.forEach(p => { p.vx=(Math.random()-0.5)*8; p.vy=(Math.random()-0.5)*8; }); this.assignHomeTargets(w, h); });
+    this.drawHomeStage(ctx, w, h);
+  },
+
+  assignHomeTargets(w, h) {
+    const cx = w/2, cy = h/2;
+    const centers = [
+      {x:cx-68, y:cy-38}, {x:cx, y:cy-48},
+      {x:cx+60, y:cy-20}, {x:cx-22, y:cy+22},
+      {x:cx+38, y:cy+32}
+    ];
+    this.fishCenters = centers.map(c => ({x:c.x, y:c.y, vx:(Math.random()-0.5)*0.1, vy:(Math.random()-0.5)*0.1}));
+    const ppf = Math.floor(this.homeParticles.length / 5);
+    const bodyLen = 22, bodyH = 7.5, tailLen = 10, tailSpread = 4.5;
+    this.homeParticles.forEach((p, i) => {
+      const fi = Math.min(Math.floor(i / ppf), 4);
+      const t = (i % ppf) / ppf;
+      let rx, ry;
+      if (t < 0.72) {
+        const bt = t / 0.72;
+        const bx = (bt - 0.5) * bodyLen;
+        const profile = Math.sin(bt * Math.PI);
+        const headTaper = 1 - bt * 0.35;
+        ry = (Math.random() - 0.5) * profile * bodyH * 2 * headTaper;
+        rx = bx + (Math.random() - 0.5) * 2;
+      } else {
+        const tt = (t - 0.72) / 0.28;
+        const tx = -bodyLen * 0.42 - tt * tailLen;
+        const spread = tt * tailSpread * (0.5 + Math.random() * 0.5);
+        const side = (i % 2 === 0) ? 1 : -1;
+        ry = side * spread;
+        rx = tx + (Math.random() - 0.5) * 2.5;
+      }
+      p.relX = rx; p.relY = ry; p.fishIndex = fi;
+      if (fi === 4) {
+        const fc = this.fishCenters[fi];
+        p.scatterX = fc.x + (Math.random() - 0.5) * 180;
+        p.scatterY = fc.y + (Math.random() - 0.5) * 140;
+      }
+    });
+  },
+
+  drawHomeStage(ctx, w, h) {
+    ctx.clearRect(0,0,w,h); this.homeAnimTime += 0.016;
+    const mx = this.homeMx, my = this.homeMy;
+    const now = performance.now();
+    const fcs = this.fishCenters;
+
+    const getTarget = (p) => {
+      const fc = fcs[p.fishIndex];
+      if (!fc) return {x: p.x, y: p.y};
+      return {x: fc.x + p.relX, y: fc.y + p.relY};
+    };
+
+    const drawParticle = (p, alpha, glowMult) => {
+      const br = p.r * (1 + glowMult * 0.8);
+      const g = glowMult;
+      const r = Math.round(255 * (1 - g*0.4));
+      const gv = Math.round(255 * (1 - g*0.1));
+      const b = Math.round(255);
+      ctx.beginPath(); ctx.arc(p.x, p.y, br, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${r},${gv},${b},${alpha})`;
+      ctx.fill();
+      if(glowMult > 0.3) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, br*1.6, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(${r},${gv},${b},${alpha*0.25})`;
+        ctx.fill();
+      }
+    };
+
+    const attractToTarget = (p, speed) => {
+      const tgt = getTarget(p);
+      const dx = tgt.x - p.x, dy = tgt.y - p.y;
+      p.x += dx * speed; p.y += dy * speed;
+      return Math.abs(dx) < 2 && Math.abs(dy) < 2;
+    };
+
+    const applyMouse = (p) => {
+      const mdx = mx - p.x, mdy = my - p.y, md = Math.sqrt(mdx*mdx + mdy*mdy);
+      if(md < 60) { p.x -= mdx/md*1.2; p.y -= mdy/md*1.2; }
+    };
+
+    const drawGroup = (list, phase, extra) => {
+      if (phase === 'crush') {
+        list.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96;
+          const dx = mx - p.x, dy = my - p.y, dist = Math.sqrt(dx*dx+dy*dy);
+          if(dist < 80) { p.vx -= dx/dist*0.8; p.vy -= dy/dist*0.8; }
+          drawParticle(p, (extra && extra.alpha) || 0.6 + p.life*0.4, (extra && extra.glow) || 0);
+        });
+      } else if (phase === 'form' || phase === 'reforming') {
+        list.forEach(p => {
+          attractToTarget(p, (extra && extra.speed) || 0.035);
+          applyMouse(p);
+          drawParticle(p, (extra && extra.alpha) || 0.5 + Math.sin(this.homeAnimTime*2+p.life*10)*0.3, (extra && extra.glow) || 0);
+        });
+      } else {
+        // breathe / normal — particles follow drifting centers with spring
+        list.forEach(p => {
+          attractToTarget(p, 0.06);
+          applyMouse(p);
+          drawParticle(p, (extra && extra.alpha) || 0.5 + Math.sin(this.homeAnimTime*2+p.life*10)*0.25, (extra && extra.glow) || 0);
+        });
+      }
+    };
+
+    // Drift fish centers during breathe
+    if (this.homePhase === 'breathe') {
+      fcs.forEach(fc => {
+        fc.vx += (Math.random() - 0.5) * 0.014;
+        fc.vy += (Math.random() - 0.5) * 0.014;
+        const spd = Math.sqrt(fc.vx*fc.vx + fc.vy*fc.vy);
+        if (spd > 0.22) { fc.vx *= 0.22/spd; fc.vy *= 0.22/spd; }
+        fc.vx *= 0.998; fc.vy *= 0.998;
+        fc.x += fc.vx; fc.y += fc.vy;
+        if (fc.x < 32 || fc.x > w-32) fc.vx *= -1;
+        if (fc.y < 32 || fc.y > h-32) fc.vy *= -1;
+      });
+    }
+
+    const regular = [], newFish = [];
+    this.homeParticles.forEach(p => { if(p.fishIndex < 4) regular.push(p); else newFish.push(p); });
+
+    drawGroup(regular, this.homePhase);
+
+    // 5th fish (new fish)
+    if (this.newFishState === 'hidden') {
+      // invisible
+    } else if (this.newFishState === 'reforming') {
+      let allClose = true;
+      newFish.forEach(p => { if (!attractToTarget(p, 0.045)) allClose = false; applyMouse(p); });
+      drawGroup(newFish, 'reforming', {speed:0.045, alpha:0.7+Math.random()*0.3, glow:0.7});
+      if (allClose && this.homeAnimTime > 0.6) {
+        this.newFishState = 'glowing'; this.newFishGlowStart = now;
+      }
+    } else if (this.newFishState === 'glowing') {
+      const elapsed = (now - this.newFishGlowStart) / 1000;
+      const glow = elapsed < 2 ? 1 - elapsed/4 : 0;
+      drawGroup(newFish, 'breathe', {alpha:0.6+Math.sin(this.homeAnimTime*3)*0.3, glow});
+      if (elapsed >= 2) this.newFishState = 'normal';
+    } else if (this.newFishState === 'normal') {
+      drawGroup(newFish, 'breathe');
+    }
+
+    // Phase transitions for regular fish
+    if (this.homePhase === 'crush') {
+      let settled = 0;
+      regular.forEach(p => { if(Math.abs(p.vx) < 0.15 && Math.abs(p.vy) < 0.15) settled++; });
+      if (settled > regular.length * 0.75 && this.homeAnimTime > 1.2) { this.homePhase = 'form'; this.homeAnimTime = 0; }
+    } else if (this.homePhase === 'form') {
+      let formed = 0;
+      regular.forEach(p => { const tgt = getTarget(p); if(Math.abs(tgt.x-p.x) < 2 && Math.abs(tgt.y-p.y) < 2) formed++; });
+      if (formed > regular.length * 0.85 && this.homeAnimTime > 2) this.homePhase = 'breathe';
+    }
+    requestAnimationFrame(() => this.drawHomeStage(ctx, w, h));
+  },
+
+  revealNewFish() {
+    if(this.newFishState !== 'hidden') return;
+    this.newFishParticles = this.homeParticles.filter(p => p.fishIndex === 4);
+    this.newFishParticles.forEach(p => { p.x = p.scatterX; p.y = p.scatterY; });
+    this.homeAnimTime = 0;
+    this.newFishState = 'reforming';
+  },
+
+  animateCounters() {
+    document.querySelectorAll('.page.active .data-num').forEach(el => {
+      const target = +el.dataset.target;
+      const decimals = (target % 1 !== 0) ? 1 : 0;
+      let current = 0;
+      const rawStep = target / 60;
+      const step = target >= 10 ? Math.max(1, Math.floor(rawStep)) : Math.max(0.05, rawStep);
+      const tick = () => {
+        current += step;
+        if (current >= target) { current = target; }
+        el.textContent = decimals ? current.toFixed(decimals) : Math.floor(current).toLocaleString();
+        if (current < target) requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    setTimeout(() => this.revealNewFish(), 1800);
+  },
+
+  /* ========== Quiz ========== */
+  setupQuiz() {
+    this.buildQuizProgress();
+    this.initQuizStage();
+  },
+
+  buildQuizProgress() {
+    const container = document.getElementById('quiz-progress');
+    container.innerHTML = '';
+    for(let i=0;i<5;i++) { const d = document.createElement('div'); d.className = 'dot'; container.appendChild(d); }
+  },
+
+  quizStagePhase: 'empty',
+  quizStageParticles: [],
+  quizStageLevel: 0,
+  quizStageTimer: null,
+  quizStageCtx: null,
+  quizStageW: 0,
+  quizStageH: 0,
+
+  initQuizStage() {
+    const cvs = document.getElementById('quiz-stage-canvas');
+    if (!cvs) return;
+    const container = document.getElementById('quiz-stage');
+    const rect = container.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.quizStageW = rect.width || 351;
+    this.quizStageH = 190;
+    cvs.width = this.quizStageW * dpr;
+    cvs.height = this.quizStageH * dpr;
+    this.quizStageCtx = cvs.getContext('2d');
+    this.quizStageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.animateQuizStage();
+  },
+
+  animateQuizStage() {
+    const loop = () => {
+      const ctx = this.quizStageCtx;
+      if (!ctx) { requestAnimationFrame(loop); return; }
+      const W = this.quizStageW, H = this.quizStageH;
+      ctx.clearRect(0, 0, W, H);
+      const t = performance.now() * 0.001;
+      const phase = this.quizStagePhase;
+      const particles = this.quizStageParticles;
+
+      // Scattering / converging / swimming
+      particles.forEach(p => {
+        const targetX = p.baseX, targetY = p.baseY;
+        const dx = targetX - p.x, dy = targetY - p.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (phase === 'scattering') {
+          p.x += p.vx; p.y += p.vy;
+          p.vx *= 0.97; p.vy *= 0.97;
+        } else if (phase === 'converging') {
+          const speed = 0.06 + Math.random() * 0.02;
+          p.x += dx * speed; p.y += dy * speed;
+          p.vx *= 0.9; p.vy *= 0.9;
+        } else if (phase === 'swimming') {
+          const swimX = Math.sin(t * 1.5 + p.phase) * 1.2;
+          const swimY = Math.cos(t * 1.3 + p.phase) * 1.2;
+          const driftX = Math.sin(t * 0.6 + p.phase * 2.3) * 0.6;
+          const driftY = Math.cos(t * 0.7 + p.phase * 1.9) * 0.6;
+          p.x = targetX + swimX + driftX;
+          p.y = targetY + swimY + driftY;
+          p.vx *= 0.9; p.vy *= 0.9;
+        } else {
+          // empty - no particles
+        }
+      });
+
+      // Check converge completion
+      if (phase === 'converging') {
+        let allClose = particles.length > 0;
+        particles.forEach(p => {
+          const dx = p.baseX - p.x, dy = p.baseY - p.y;
+          if (Math.abs(dx) > 2.5 || Math.abs(dy) > 2.5) allClose = false;
+        });
+        if (allClose) {
+          this.quizStagePhase = 'swimming';
+          this.triggerStageGlow();
+        }
+      }
+
+      // Render
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  },
+
+  loadQuizStageImage(level, fileOverride = null, setLevel = null) {
+    const partMap = {
+      1: [1,2,3,4,5],
+      2: [6,7,8,9,10],
+      3: [11,17],
+      4: [13,14,15],
+      5: [18,19,20]
+    };
+    const files = partMap[level];
+    if (!files) return;
+    const fileNum = fileOverride !== null ? fileOverride : files[Math.floor(Math.random() * files.length)];
+    const img = new Image();
+    img.onload = () => {
+      const W = this.quizStageW, H = this.quizStageH;
+      const sampleW = Math.floor(W / 3.5), sampleH = Math.floor(H / 3.5);
+      const offCvs = document.createElement('canvas');
+      offCvs.width = sampleW; offCvs.height = sampleH;
+      const offCtx = offCvs.getContext('2d');
+      offCtx.drawImage(img, 0, 0, sampleW, sampleH);
+      const imgData = offCtx.getImageData(0, 0, sampleW, sampleH);
+      const scaleX = W / sampleW;
+      const scaleY = H / sampleH;
+      const particles = [];
+      const step = 1;
+      const cx = W / 2, cy = H / 2;
+      for (let sy = 0; sy < sampleH; sy += step) {
+        for (let sx = 0; sx < sampleW; sx += step) {
+          const idx = (sy * sampleW + sx) * 4;
+          const a = imgData.data[idx + 3];
+          if (a > 50) {
+            const r = imgData.data[idx];
+            const g = imgData.data[idx + 1];
+            const b = imgData.data[idx + 2];
+            const baseX = sx * scaleX + scaleX / 2;
+            const baseY = sy * scaleY + scaleY / 2;
+            const angle = Math.random() * Math.PI * 2;
+            const scatterDist = 40 + Math.random() * 80;
+            const startX = cx + Math.cos(angle) * scatterDist;
+            const startY = cy + Math.sin(angle) * scatterDist;
+            particles.push({
+              x: startX, y: startY,
+              baseX, baseY,
+              vx: (Math.random() - 0.5) * 1.5,
+              vy: (Math.random() - 0.5) * 1.5,
+              color: 'rgba(' + r + ',' + g + ',' + b + ',' + (a / 255).toFixed(2) + ')',
+              radius: 0.6 + Math.random() * 0.8,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+      this.quizStageParticles = particles;
+      this.quizStagePhase = 'converging';
+      const finalLevel = setLevel !== null ? setLevel : level;
+      this.quizStageLevel = finalLevel;
+      this.updateStageBadge(finalLevel);
+    };
+    img.onerror = () => {
+      this.quizStagePhase = 'empty';
+      this.quizStageParticles = [];
+    };
+    img.src = 'docs/assets/design/part/' + level + '/' + fileNum + '.png';
+  },
+
+  loadInitialImage() {
+    const files = [1,2,3,4,5];
+    const fileNum = files[Math.floor(Math.random() * files.length)];
+    this.loadQuizStageImage(1, fileNum, 0);
+  },
+
+  updateQuizStage(newScore) {
+    if (newScore <= 0) return;
+    const oldLevel = this.quizStageLevel;
+    if (newScore === oldLevel) return;
+
+    // Scatter existing particles
+    if (this.quizStageParticles.length > 0) {
+      this.quizStagePhase = 'scattering';
+      const cx = this.quizStageW / 2, cy = this.quizStageH / 2;
+      this.quizStageParticles.forEach(p => {
+        const dx = p.x - cx, dy = p.y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        const speed = 2 + Math.random() * 5;
+        p.vx = (dx / dist) * speed + (Math.random() - 0.5) * 3;
+        p.vy = (dy / dist) * speed + (Math.random() - 0.5) * 3;
+      });
+    }
+
+    clearTimeout(this.quizStageTimer);
+    this.quizStageTimer = setTimeout(() => {
+      this.loadQuizStageImage(newScore);
+    }, 420);
+  },
+
+  triggerStageGlow() {
+    const stage = document.getElementById('quiz-stage');
+    const badge = document.getElementById('quiz-level-badge');
+    if (stage) { stage.classList.remove('glow'); void stage.offsetWidth; stage.classList.add('glow'); }
+    if (badge) { badge.classList.remove('pulse'); void badge.offsetWidth; badge.classList.add('pulse'); }
+  },
+
+  updateStageBadge(level) {
+    const names = ['', '水流类', '海星类', '水母类', '章鱼类', '鲸鱼类'];
+    const badge = document.getElementById('quiz-level-badge');
+    if (badge) {
+      if (level === 0) {
+        badge.textContent = '等待答题...';
+        badge.style.opacity = '0.55';
+      } else {
+        badge.textContent = 'Lv.' + level + ' ' + (names[level] || '');
+        badge.style.opacity = '1';
+      }
+    }
+  },
+
+  /* ========== Editor ========== */
+  setupEditor() {
+    this.buildDomeGallery();
+    const cvs = document.getElementById('editor-canvas');
+    const ctx = cvs.getContext('2d');
+    let dpr = window.devicePixelRatio || 2;
+    cvs.width = cvs.offsetWidth * dpr; cvs.height = cvs.offsetHeight * dpr;
+    ctx.scale(dpr, dpr);
+
+    const getPos = (e) => {
+      const rect = cvs.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    };
+
+    const down = (e) => {
+      e.preventDefault();
+      const pos = getPos(e);
+      for(let i=state.editorObjects.length-1; i>=0; i--) {
+        const o = state.editorObjects[i];
+        if(Math.hypot(o.x-pos.x, o.y-pos.y) < o.size/2 + 6) { state.selectedObj = o; state.isDragging = true; state.dragOffset = {x: pos.x-o.x, y: pos.y-o.y}; this.redrawEditor(); return; }
+      }
+      const obj = this.domeSelected.length > 0
+        ? {x:pos.x, y:pos.y, img: this.domeSelected[this.domeSelected.length-1].img, _domeSrc: this.domeSelected[this.domeSelected.length-1].src, size: state.customSize, color: null, stroke: state.customStroke, blur: state.customBlur, rotation: 0}
+        : {x:pos.x, y:pos.y, pattern: state.currentPattern, size: state.customSize, color: state.customColor, stroke: state.customStroke, blur: state.customBlur, rotation: 0};
+      state.editorObjects.push(obj); state.selectedObj = obj;
+      this.redrawEditor();
+    };
+    const move = (e) => {
+      e.preventDefault();
+      if(!state.isDragging || !state.selectedObj) return;
+      const pos = getPos(e);
+      state.selectedObj.x = pos.x - state.dragOffset.x;
+      state.selectedObj.y = pos.y - state.dragOffset.y;
+      this.redrawEditor();
+    };
+    const up = () => { state.isDragging = false; };
+
+    cvs.addEventListener('mousedown', down);
+    cvs.addEventListener('mousemove', move);
+    cvs.addEventListener('mouseup', up);
+    cvs.addEventListener('touchstart', down, {passive:false});
+    cvs.addEventListener('touchmove', move, {passive:false});
+    cvs.addEventListener('touchend', up);
+
+    window.addEventListener('keydown', e => {
+      if((e.key === 'Delete' || e.key === 'Backspace') && state.selectedObj) {
+        const idx = state.editorObjects.indexOf(state.selectedObj);
+        if(idx > -1) state.editorObjects.splice(idx, 1);
+        state.selectedObj = state.editorObjects.length > 0 ? state.editorObjects[state.editorObjects.length-1] : null;
+        this.redrawEditor();
+      }
+    });
+
+    ['size-slider','blur-slider','particle-slider'].forEach(id => {
+      document.getElementById(id).addEventListener('input', e => {
+        if(id === 'size-slider') state.customSize = +e.target.value;
+        if(id === 'blur-slider') state.customBlur = +e.target.value;
+        if(id === 'particle-slider') state.customParticle = +e.target.value;
+        if(state.selectedObj) {
+          if(id === 'size-slider') state.selectedObj.size = state.customSize;
+          if(id === 'blur-slider') state.selectedObj.blur = state.customBlur;
+          if(id === 'particle-slider') state.selectedObj.particle = state.customParticle;
+          this.redrawEditor();
+        }
+      });
+    });
+
+    const hueSlider = document.getElementById('bg-hue-slider');
+    const satSlider = document.getElementById('bg-sat-slider');
+    const litSlider = document.getElementById('bg-lit-slider');
+    const huePreview = document.getElementById('hue-preview');
+    const updateBg = () => {
+      const h = +hueSlider.value;
+      const s = +satSlider.value;
+      const l = +litSlider.value;
+      state.customBg = 'hsla(' + h + ', ' + s + '%, ' + l + '%, 0.92)';
+      if (huePreview) huePreview.style.background = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
+      this.redrawEditor();
+    };
+    hueSlider.addEventListener('input', updateBg);
+    satSlider.addEventListener('input', updateBg);
+    litSlider.addEventListener('input', updateBg);
+    updateBg();
+  },
+
+  /* ===== Dome Gallery ===== */
+  domeState: null,
+  domeSelected: [],
+  domeEnlargeSrc: null,
+
+  _grayPlaceholders: null,
+  getGrayPlaceholders() {
+    if (this._grayPlaceholders) return this._grayPlaceholders;
+    const shades = ['#b0b0b0', '#c8c8c8', '#a0a0a0', '#d0d0d0'];
+    const result = [];
+    const size = 120;
+    shades.forEach((shade, i) => {
+      const cvs = document.createElement('canvas');
+      cvs.width = size; cvs.height = size;
+      const ctx = cvs.getContext('2d');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.beginPath(); ctx.arc(size/2, size/2, size/3, 0, Math.PI*2); ctx.fill();
+      ctx.filter = 'blur(6px)';
+      ctx.fillStyle = 'rgba(0,0,0,0.15)';
+      ctx.fillRect(size*0.2, size*0.2, size*0.6, size*0.6);
+      ctx.filter = 'none';
+      result.push(cvs.toDataURL());
+    });
+    this._grayPlaceholders = result;
+    return result;
+  },
+
+  buildDomeGallery() {
+    const area = document.getElementById('dome-area');
+    const sphere = document.getElementById('dome-sphere');
+    if (!area || !sphere) return;
+    sphere.innerHTML = '';
+
+    const partMap = {1:[1,2,3,4,5], 2:[6,7,8,9,10], 3:[11,17], 4:[13,14,15], 5:[18,19,20]};
+    const imagePaths = [];
+    for (const [level, files] of Object.entries(partMap)) {
+      for (const f of files) {
+        imagePaths.push('docs/assets/design/part/' + level + '/' + f + '.png');
+      }
+    }
+    imagePaths.push(...this.getGrayPlaceholders());
+
+    const segments = 34;
+    const xCols = Array.from({length: segments}, (_, i) => -37 + i * 2);
+    const yPos = 0;
+    const coords = xCols.map(x => ({ x, y: yPos }));
+
+    const areaW = area.offsetWidth || 343;
+    const areaH = area.offsetHeight || 150;
+    const radius = Math.max(380, Math.min(600, Math.min(areaW, areaH) * 1.15));
+    const unit = 360 / segments / 2;
+    const circ = radius * Math.PI;
+    const itemW = circ / segments;
+    const itemH = circ / segments;
+
+    this.domeState = { radius, unit, rotX: 0, rotY: 0, dragging: false, moved: false,
+      startRotX: 0, startRotY: 0, startX: 0, startY: 0, itemW, itemH, items: [] };
+
+    const updateSphere = () => {
+      sphere.style.transform = 'translateZ(' + (-radius) + 'px) rotateX(' + this.domeState.rotX + 'deg) rotateY(' + this.domeState.rotY + 'deg)';
+    };
+    updateSphere();
+
+    coords.forEach((c, i) => {
+      const src = imagePaths[i % imagePaths.length];
+      const rotY = unit * (c.x + 0.5);
+      const rotX = unit * (c.y - 0.5);
+      const container = document.createElement('div');
+      container.className = 'dome-item';
+      container.style.width = (itemW * 2) + 'px';
+      container.style.height = (itemH * 2) + 'px';
+      container.style.transform = 'rotateY(' + rotY + 'deg) rotateX(' + rotX + 'deg) translateZ(' + radius + 'px)';
+      container.dataset.rotY = rotY;
+      container.dataset.rotX = rotX;
+      container.dataset.src = src;
+
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'dome-item-img';
+      const img = document.createElement('img');
+      img.src = src;
+      img.draggable = false;
+      imgWrap.appendChild(img);
+      container.appendChild(imgWrap);
+
+      imgWrap.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (this.domeState.moved) return;
+        this.openDomeFullscreen();
+      });
+
+      sphere.appendChild(container);
+      this.domeState.items.push({ el: container, rotY, rotX });
+    });
+
+    this.setupDomeDrag(area, sphere, radius);
+
+    const fsBtn = document.getElementById('dome-fs-btn');
+    if (fsBtn) fsBtn.onclick = (e) => { e.stopPropagation(); this.openDomeFullscreen(); };
+
+    if (!this.domeSelected.length) this.updateFsCount();
+  },
+
+  setupDomeDrag(area, sphere, radius) {
+    const onDown = (e) => {
+      if (document.getElementById('dome-viewer').classList.contains('active')) return;
+      this.domeState.dragging = true;
+      this.domeState.moved = false;
+      this.domeState.startRotX = this.domeState.rotX;
+      this.domeState.startRotY = this.domeState.rotY;
+      const p = e.touches ? e.touches[0] : e;
+      this.domeState.startX = p.clientX;
+      this.domeState.startY = p.clientY;
+    };
+    const onMove = (e) => {
+      if (!this.domeState.dragging) return;
+      const p = e.touches ? e.touches[0] : e;
+      const dx = p.clientX - this.domeState.startX;
+      const dy = p.clientY - this.domeState.startY;
+      if (!this.domeState.moved && Math.abs(dx) + Math.abs(dy) > 4) this.domeState.moved = true;
+      const newRotY = this.domeState.startRotY + dx * 0.35;
+      const newRotX = 0;
+      this.domeState.rotX = 0;
+      this.domeState.rotY = newRotY;
+      sphere.style.transform = 'translateZ(' + (-radius) + 'px) rotateX(0deg) rotateY(' + newRotY + 'deg)';
+    };
+    const onUp = () => {
+      this.domeState.dragging = false;
+      setTimeout(() => { this.domeState.moved = false; }, 50);
+    };
+    area.addEventListener('mousedown', onDown);
+    area.addEventListener('touchstart', onDown, {passive: false});
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, {passive: false});
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+  },
+
+  openDomeFullscreen() {
+    const viewer = document.getElementById('dome-viewer');
+    const canvas = document.getElementById('dome-fs-canvas');
+    if (!viewer || !canvas) return;
+
+    const partMap = {1:[1,2,3,4,5], 2:[6,7,8,9,10], 3:[11,17], 4:[13,14,15], 5:[18,19,20]};
+    const imagePaths = [];
+    for (const [level, files] of Object.entries(partMap)) {
+      for (const f of files) {
+        imagePaths.push('docs/assets/design/part/' + level + '/' + f + '.png');
+      }
+    }
+    imagePaths.push(...this.getGrayPlaceholders());
+    const N = 34;
+    const xCols = Array.from({length: N}, (_, i) => -37 + i * 2);
+    const evenYs = [-4, -2, 0, 2, 4];
+    const oddYs = [-3, -1, 1, 3, 5];
+    const coords = xCols.flatMap((x, c) => {
+      const ys = c % 2 === 0 ? evenYs : oddYs;
+      return ys.map(y => ({ x, y }));
+    });
+    const unit = 360 / N / 2;
+
+    // Build tile data
+    const tiles = coords.map((c, i) => ({
+      src: imagePaths[i % imagePaths.length],
+      rotY: unit * (c.x + 0.5),
+      rotX: unit * (c.y - 0.5)
+    }));
+
+    // Preload images
+    const imgCache = {};
+    tiles.forEach(t => {
+      if (!imgCache[t.src]) {
+        const img = new Image();
+        img.src = t.src;
+        imgCache[t.src] = img;
+      }
+    });
+
+    // Setup canvas
+    const dpr = window.devicePixelRatio || 2;
+    const rect = canvas.getBoundingClientRect();
+    const W = rect.width;
+    const H = rect.height;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const state = { viewRotY: 0, viewRotX: 0, dragging: false, moved: false,
+      startViewY: 0, startViewX: 0, startX: 0, startY: 0, hoveredIdx: -1, hoverWave: 0, zoom: 1 };
+
+    const wrapAngle = (d) => ((d % 360) + 360) % 360;
+
+    const render = () => {
+      ctx.clearRect(0, 0, W, H);
+      const z = state.zoom;
+      const tileW = (W / 7 * z) | 0;
+      const tileH = tileW;
+      const fovY = 55 / z;
+      const fovX = 35 / z;
+
+      // Collect visible tiles with projected positions
+      const visible = [];
+      tiles.forEach(t => {
+        let dY = wrapAngle(t.rotY - state.viewRotY);
+        if (dY > 180) dY -= 360;
+        const dX = t.rotX - state.viewRotX;
+        if (Math.abs(dY) > fovY || Math.abs(dX) > fovX) return;
+
+        const px = W / 2 + dY / fovY * W / 2;
+        const py = H / 2 - dX / fovX * H / 2;
+        const dist = Math.abs(dY) / fovY;
+        const scale = 0.55 + 0.45 * (1 - dist);
+        const tw = (tileW * scale) | 0;
+        const th = (tileH * scale) | 0;
+        const alpha = 1 - dist * 0.6;
+        visible.push({ t, px, py, tw, th, alpha, dist });
+      });
+
+      // Sort back to front
+      visible.sort((a, b) => a.dist - b.dist);
+
+      visible.forEach((v, idx) => {
+        const img = imgCache[v.t.src];
+        if (!img || !img.complete) return;
+        ctx.globalAlpha = v.alpha;
+        ctx.save();
+        let ex = 0, sc = 1;
+        if (idx === state.hoveredIdx) {
+          state.hoverWave += 0.05;
+          sc = 1 + Math.sin(state.hoverWave) * 0.06;
+          ex = (v.tw * sc - v.tw) / 2;
+        }
+        const rx = v.px - v.tw / 2 - ex;
+        const ry = v.py - v.th / 2 - ex;
+        const r = 8;
+        ctx.beginPath();
+        ctx.moveTo(rx + r, ry);
+        ctx.lineTo(rx + v.tw * sc - r, ry);
+        ctx.quadraticCurveTo(rx + v.tw * sc, ry, rx + v.tw * sc, ry + r);
+        ctx.lineTo(rx + v.tw * sc, ry + v.th * sc - r);
+        ctx.quadraticCurveTo(rx + v.tw * sc, ry + v.th * sc, rx + v.tw * sc - r, ry + v.th * sc);
+        ctx.lineTo(rx + r, ry + v.th * sc);
+        ctx.quadraticCurveTo(rx, ry + v.th * sc, rx, ry + v.th * sc - r);
+        ctx.lineTo(rx, ry + r);
+        ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(img, rx, ry, v.tw * sc, v.th * sc);
+        ctx.restore();
+      });
+      ctx.globalAlpha = 1;
+
+      // Store visible for hit testing
+      this._fsVisible = visible;
+    };
+
+    const addToCanvas = (src) => {
+      if (this.domeSelected.length >= 10) this.domeSelected.shift();
+      const img = new Image();
+      img.onload = () => {
+        this.domeSelected.push({ src, img });
+        this.placeDomeOnCanvas();
+        this.updateFsCount();
+      };
+      img.src = src;
+    };
+
+    // Click handler
+    const onClick = (e) => {
+      if (state.moved) return;
+      const cr = canvas.getBoundingClientRect();
+      const cx = e.clientX - cr.left;
+      const cy = e.clientY - cr.top;
+      const visible = this._fsVisible || [];
+      for (let i = visible.length - 1; i >= 0; i--) {
+        const v = visible[i];
+        const rx = v.px - v.tw / 2;
+        const ry = v.py - v.th / 2;
+        if (cx >= rx && cx <= rx + v.tw && cy >= ry && cy <= ry + v.th) {
+          addToCanvas(v.t.src);
+          return;
+        }
+      }
+    };
+    canvas.onclick = onClick;
+
+    // Hover wave
+    let hoverThrottle = 0;
+    const onHover = (e) => {
+      if (state.dragging) return;
+      const now = Date.now();
+      if (now - hoverThrottle < 40) return;
+      hoverThrottle = now;
+      const cr = canvas.getBoundingClientRect();
+      const cx = e.clientX - cr.left;
+      const cy = e.clientY - cr.top;
+      const visible = this._fsVisible || [];
+      let found = -1;
+      for (let i = visible.length - 1; i >= 0; i--) {
+        const v = visible[i];
+        const rx = v.px - v.tw / 2;
+        const ry = v.py - v.th / 2;
+        if (cx >= rx && cx <= rx + v.tw && cy >= ry && cy <= ry + v.th) {
+          found = i;
+          break;
+        }
+      }
+      if (found !== state.hoveredIdx) {
+        state.hoveredIdx = found;
+        state.hoverWave = 0;
+        render();
+      }
+    };
+    const onLeave = () => {
+      if (state.hoveredIdx !== -1) {
+        state.hoveredIdx = -1;
+        render();
+      }
+    };
+    canvas.addEventListener('mousemove', onHover);
+    canvas.addEventListener('mouseleave', onLeave);
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.zoom = Math.max(0.4, Math.min(2.5, state.zoom - e.deltaY * 0.001));
+      render();
+    }, {passive: false});
+
+    // Drag handlers
+    const onDown = (e) => {
+      state.dragging = true;
+      state.moved = false;
+      state.startViewX = state.viewRotX;
+      state.startViewY = state.viewRotY;
+      const p = e.touches ? e.touches[0] : e;
+      state.startX = p.clientX;
+      state.startY = p.clientY;
+    };
+    const onMove = (e) => {
+      if (!state.dragging) return;
+      const p = e.touches ? e.touches[0] : e;
+      const dx = p.clientX - state.startX;
+      const dy = p.clientY - state.startY;
+      if (!state.moved && Math.abs(dx) + Math.abs(dy) > 4) state.moved = true;
+      state.viewRotY = state.startViewY + dx * 0.3 / state.zoom;
+      state.viewRotX = Math.max(-24, Math.min(24, state.startViewX - dy * 0.3 / state.zoom));
+      render();
+    };
+    const onUp = () => {
+      state.dragging = false;
+      setTimeout(() => { state.moved = false; }, 50);
+    };
+    canvas.addEventListener('mousedown', onDown);
+    canvas.addEventListener('touchstart', onDown, {passive: false});
+    this._fsMove = onMove;
+    this._fsUp = onUp;
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, {passive: false});
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+
+    // Close handlers
+    const close = () => this.closeDomeFullscreen();
+    document.getElementById('dome-scrim').onclick = close;
+    document.getElementById('dome-enlarge-close').onclick = (e) => { e.stopPropagation(); close(); };
+    const confirmBtn = document.getElementById('dome-fs-confirm');
+    confirmBtn.onclick = () => { this.placeDomeOnCanvas(); close(); };
+    this._fsKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', this._fsKey);
+
+    // Store for close/resize
+    this._fsCanvas = canvas;
+    this._fsCtx = ctx;
+    this._fsState = state;
+    this._fsW = W;
+    this._fsH = H;
+    this._fsTiles = tiles;
+    this._fsImgCache = imgCache;
+    this._fsDPR = dpr;
+
+    render();
+    const animLoop = () => {
+      if (!viewer.classList.contains('active')) return;
+      render();
+      this._fsAnimId = requestAnimationFrame(animLoop);
+    };
+    this._fsAnimId = requestAnimationFrame(animLoop);
+    this.updateFsCount();
+    viewer.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  },
+
+  closeDomeFullscreen() {
+    const viewer = document.getElementById('dome-viewer');
+    viewer.classList.remove('active');
+    document.body.style.overflow = '';
+    if (this._fsAnimId) { cancelAnimationFrame(this._fsAnimId); this._fsAnimId = null; }
+    if (this._fsMove) { window.removeEventListener('mousemove', this._fsMove); window.removeEventListener('touchmove', this._fsMove); }
+    if (this._fsUp) { window.removeEventListener('mouseup', this._fsUp); window.removeEventListener('touchend', this._fsUp); }
+    if (this._fsKey) document.removeEventListener('keydown', this._fsKey);
+    this._fsMove = null; this._fsUp = null; this._fsKey = null;
+    if (this._fsCanvas) { this._fsCanvas.onclick = null; this._fsCanvas = null; }
+    this._fsVisible = null;
+  },
+
+  updateFsCount() {
+    const el = document.getElementById('dome-fs-count');
+    if (el) el.textContent = '已选 ' + this.domeSelected.length + '/10';
+  },
+
+  placeDomeOnCanvas() {
+    state.editorObjects = state.editorObjects.filter(o => !o._domeSrc);
+    const spacing = 280 / (this.domeSelected.length + 1);
+    this.domeSelected.forEach((sel, i) => {
+      const obj = {
+        x: spacing * (i + 1), y: 140,
+        img: sel.img, _domeSrc: sel.src,
+        size: 80, color: null, stroke: 0, blur: 0, particle: 0, rotation: 0
+      };
+      state.editorObjects.push(obj);
+    });
+    state.selectedObj = state.editorObjects.length > 0 ? state.editorObjects[state.editorObjects.length - 1] : null;
+    this.redrawEditor();
+  },
+
+  buildPalette() {
+    const pal = document.getElementById('palette');
+    pal.innerHTML = '';
+    paletteColors.forEach((c, i) => {
+      const el = document.createElement('div');
+      el.className = 'color-swatch' + (i===0?' active':'');
+      el.style.background = c;
+      el.addEventListener('click', () => {
+        state.customColor = c;
+        if(state.selectedObj) state.selectedObj.color = c;
+        pal.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+        this.redrawEditor();
+      });
+      pal.appendChild(el);
+    });
+  },
+
+  _particleCache: {},
+  redrawEditor() {
+    const cvs = document.getElementById('editor-canvas');
+    const ctx = cvs.getContext('2d');
+    const dpr = window.devicePixelRatio || 2;
+    const w = cvs.width / dpr;
+    const h = cvs.height / dpr;
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = state.customBg;
+    ctx.fillRect(0, 0, w, h);
+    state.editorObjects.forEach(o => {
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      ctx.rotate(o.rotation);
+      const particle = o.particle !== undefined ? o.particle : 0;
+      if(o.blur > 0) ctx.filter = `blur(${o.blur}px)`;
+      if (o.img) {
+        const s = o.size;
+        if (particle > 0 && o.img.complete && o.img.naturalWidth > 0) {
+          // Particle rendering
+          const step = Math.max(2, Math.floor(particle / 5));
+          const srcW = Math.min(o.img.naturalWidth, 80);
+          const srcH = Math.min(o.img.naturalHeight, 80);
+          const cacheKey = o.img.src + '|' + srcW + '|' + step;
+          let particles = this._particleCache[cacheKey];
+          if (!particles) {
+            const off = document.createElement('canvas');
+            off.width = srcW; off.height = srcH;
+            const offCtx = off.getContext('2d');
+            offCtx.drawImage(o.img, 0, 0, srcW, srcH);
+            const data = offCtx.getImageData(0, 0, srcW, srcH).data;
+            particles = [];
+            for (let py = 0; py < srcH; py += step) {
+              for (let px = 0; px < srcW; px += step) {
+                const idx = (py * srcW + px) * 4;
+                const a = data[idx + 3];
+                if (a < 30) continue;
+                const jx = (Math.random() - 0.5) * step * 0.6;
+                const jy = (Math.random() - 0.5) * step * 0.6;
+                const rx = (px / srcW - 0.5) * s + jx;
+                const ry = (py / srcH - 0.5) * s + jy;
+                const r = step * 0.4 * s / srcW;
+                particles.push({ rx, ry, r, color: 'rgba(' + data[idx] + ',' + data[idx+1] + ',' + data[idx+2] + ',' + (a/255).toFixed(2) + ')' });
+              }
+            }
+            this._particleCache[cacheKey] = particles;
+          }
+          particles.forEach(p => {
+            ctx.beginPath(); ctx.arc(p.rx, p.ry, p.r, 0, Math.PI*2);
+            ctx.fillStyle = p.color; ctx.fill();
+          });
+        } else {
+          ctx.drawImage(o.img, -s/2, -s/2, s, s);
+        }
+        if(o.stroke > 0) {
+          ctx.lineWidth = o.stroke;
+          ctx.strokeStyle = '#2D404E';
+          ctx.strokeRect(-s/2, -s/2, s, s);
+        }
+      } else {
+        ctx.font = `${o.size}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = o.color || state.customColor;
+        ctx.fillText(patterns[o.pattern].emoji, 0, 0);
+        if(o.stroke > 0) {
+          ctx.lineWidth = o.stroke;
+          ctx.strokeStyle = '#2D404E';
+          ctx.strokeText(patterns[o.pattern].emoji, 0, 0);
+        }
+      }
+      ctx.restore();
+    });
+    if(state.selectedObj) {
+      const o = state.selectedObj;
+      ctx.save(); ctx.strokeStyle = '#30A2B0'; ctx.lineWidth = 2; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.arc(o.x, o.y, o.size/2 + 6, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+    }
+  },
+
+  clearEditor() {
+    state.editorObjects = []; state.selectedObj = null;
+    this.redrawEditor();
+  },
+
+  deleteSelected() {
+    if(!state.selectedObj) return;
+    const idx = state.editorObjects.indexOf(state.selectedObj);
+    if(idx > -1) state.editorObjects.splice(idx, 1);
+    state.selectedObj = state.editorObjects.length > 0 ? state.editorObjects[state.editorObjects.length-1] : null;
+    this.redrawEditor();
+  },
+
+  confirmCustom() {
+    this.goManufacturing('share-page', 'bag');
+  },
+
+  /* ========== Animation ========== */
+  bagTarget: null,
+  mfgTargetPage: null,
+  bagAnimId: null,
+
+  mfgAnimId: null,
+  mfgParticleAnimId: null,
+
+  setupAnim() {
+    this.animateMfgParticles();
+  },
+
+  goManufacturing(targetPage, mode) {
+    this.bagTarget = targetPage;
+    this.mfgTargetPage = targetPage;
+    const curPage = document.querySelector('.page.active');
+    if (curPage) curPage.classList.add('slide-up-out');
+    setTimeout(() => {
+      if (curPage) {
+        curPage.classList.remove('active', 'slide-up-out');
+        curPage.style.opacity = ''; curPage.style.transform = '';
+      }
+      this.switchPage('anim-page');
+      if (mode === 'bag') {
+        document.getElementById('mfg-wrap').style.display = 'none';
+        document.getElementById('bag-canvas').style.display = '';
+        document.getElementById('bag-done-btn').classList.remove('show');
+        this.initBagAnimation();
+      } else {
+        document.getElementById('mfg-wrap').style.display = '';
+        document.getElementById('bag-canvas').style.display = 'none';
+        document.getElementById('bag-done-btn').classList.remove('show');
+        this.stopBagAnimation();
+        this.startMfgAnimation();
+      }
+    }, 300);
+  },
+
+  /* ---- Ring Animation ---- */
+  startMfgAnimation() {
+    const ring = document.getElementById('mfg-ring-fill');
+    const percentEl = document.getElementById('mfg-percent');
+    const stepItems = document.querySelectorAll('.mfg-step-item');
+    const statusText = document.getElementById('mfg-status-text');
+    const statuses = ['预处理牡蛎壳粉...', '混合环保粘合剂...', '压制成型中...', '固化脱模中...'];
+    const circumference = 502.65;
+    const duration = 5000;
+    const startTime = performance.now();
+    let lastStep = 0;
+
+    ring.setAttribute('stroke-dashoffset', circumference);
+    percentEl.textContent = '0%';
+    stepItems.forEach(el => el.classList.remove('highlight'));
+    statusText.textContent = '启动压制程序...';
+
+    const animate = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const percent = Math.round(progress * 100);
+      ring.setAttribute('stroke-dashoffset', circumference * (1 - progress));
+      percentEl.textContent = percent + '%';
+      const curStep = progress >= 1 ? 4 : Math.floor(progress * 4) + 1;
+      if (curStep !== lastStep) {
+        lastStep = curStep;
+        stepItems.forEach((item, i) => { if (i < curStep) item.classList.add('highlight'); });
+        if (curStep <= 4) statusText.textContent = statuses[curStep - 1];
+      }
+      if (progress < 1) {
+        this.mfgAnimId = requestAnimationFrame(animate);
+      } else {
+        statusText.textContent = '压制完成！';
+        this.mfgAnimId = null;
+        setTimeout(() => this.onMfgDone(), 600);
+      }
+    };
+    this.mfgAnimId = requestAnimationFrame(animate);
+  },
+
+  onMfgDone() {
+    const target = this.mfgTargetPage;
+    if (target) this.switchPage(target);
+    if (target === 'share-page') setTimeout(() => this.animateCounters(), 300);
+    if (target === 'custom-page') {
+      this.domeSelected = [];
+      this.buildDomeGallery();
+      this.redrawEditor();
+    }
+  },
+
+  animateMfgParticles() {
+    const cvs = document.getElementById('mfg-particle-orbit');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    const cx = 55, cy = 55, r = 40;
+    const loop = (ts) => {
+      ctx.clearRect(0, 0, 110, 110);
+      const angle = ((ts * 0.001) * (2 * Math.PI / 3)) % (2 * Math.PI);
+      for (let i = 0; i < 18; i++) {
+        const a = angle + (i / 18) * 2 * Math.PI;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        const alpha = 0.25 + Math.sin(i * 0.55 + ts * 0.002) * 0.18;
+        ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(77,224,212,' + alpha.toFixed(2) + ')';
+        ctx.fill();
+      }
+      this.mfgParticleAnimId = requestAnimationFrame(loop);
+    };
+    this.mfgParticleAnimId = requestAnimationFrame(loop);
+  },
+
+  stopBagAnimation() {
+    if (this.bagAnimId) { cancelAnimationFrame(this.bagAnimId); this.bagAnimId = null; }
+  },
+
+  initBagAnimation() {
+    this.stopBagAnimation();
+    const cvs = document.getElementById('bag-canvas');
+    const parent = cvs.parentElement;
+    const W = parent.offsetWidth;
+    const H = parent.offsetHeight;
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    cvs.width = W * dpr; cvs.height = H * dpr;
+    cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
+    const ctx = cvs.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const cx = W / 2;
+    const bagW = 170, bagH = 210;
+    const bagTop = H / 2 - bagH / 2 - 20;
+    const bagLeft = cx - bagW / 2;
+
+    // Parse custom background color
+    let bgColor = '#c8e8e0';
+    try {
+      const m = state.customBg.match(/hsla?\((\d+),\s*(\d+)%,\s*(\d+)%/);
+      if (m) bgColor = 'hsl(' + m[1] + ',' + m[2] + '%,' + m[3] + '%)';
+    } catch(e) {}
+
+    // Capture full editor canvas as bag texture
+    const texCanvas = document.createElement('canvas');
+    texCanvas.width = bagW * 2; texCanvas.height = bagH * 2;
+    const tctx = texCanvas.getContext('2d');
+    const tpr = 2;
+
+    // Draw editor canvas content scaled to cover bag area
+    const editorCanvas = document.getElementById('editor-canvas');
+    const edW = editorCanvas.width, edH = editorCanvas.height;
+    const scale = Math.max(bagW * tpr / edW, bagH * tpr / edH);
+    const sw = edW * scale, sh = edH * scale;
+    tctx.drawImage(editorCanvas, (bagW * tpr - sw) / 2, (bagH * tpr - sh) / 2, sw, sh);
+
+    // Subtle paper texture overlay
+    tctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    tctx.lineWidth = 1;
+    for (let y = 0; y < bagH * tpr; y += 8) {
+      tctx.beginPath(); tctx.moveTo(0, y); tctx.lineTo(bagW * tpr, y); tctx.stroke();
+    }
+
+    // Animation phases
+    let phase = 'appear'; // appear → open → drop → close → done
+    let phaseStart = performance.now();
+    const appearDur = 500, openDur = 400, dropDur = 700, closeDur = 600, settleDur = 400;
+
+    // Gift properties
+    const giftSize = 38;
+
+    const drawBag = (t) => {
+      // Phase-dependent parameters
+      let bagScale = 1, flapAngle = 0, giftProgress = 0;
+      if (phase === 'appear') {
+        bagScale = Math.min(1, t / appearDur);
+        bagScale = bagScale < 1 ? bagScale * bagScale * (3 - 2 * bagScale) : 1; // smoothstep
+      } else if (phase === 'open') {
+        bagScale = 1;
+        flapAngle = Math.min(1, t / openDur);
+      } else if (phase === 'drop') {
+        bagScale = 1; flapAngle = 1;
+        giftProgress = Math.min(1, t / dropDur);
+      } else if (phase === 'close') {
+        bagScale = 1;
+        giftProgress = 1;
+        flapAngle = 1 - Math.min(1, t / closeDur);
+      } else {
+        bagScale = 1; flapAngle = 0; giftProgress = 1;
+      }
+
+      // Bag body
+      const bH = bagH * bagScale;
+      ctx.save();
+      // Shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.beginPath();
+      ctx.ellipse(cx, bagTop + bH + 6, bagW / 2 + 4, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clip to bag body
+      ctx.beginPath();
+      ctx.roundRect(bagLeft, bagTop, bagW, bH, 8);
+      ctx.clip();
+      // Draw texture
+      ctx.drawImage(texCanvas, bagLeft, bagTop, bagW, bH);
+      // Subtle gradient overlay for 3D feel
+      const grad = ctx.createLinearGradient(bagLeft, 0, bagLeft + bagW, 0);
+      grad.addColorStop(0, 'rgba(255,255,255,0.10)');
+      grad.addColorStop(0.4, 'rgba(255,255,255,0.02)');
+      grad.addColorStop(0.6, 'rgba(0,0,0,0.02)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.10)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(bagLeft, bagTop, bagW, bH);
+      // Border
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Top flaps (open/close)
+      if (flapAngle > 0.01) {
+        const flapH = 28 * flapAngle;
+        const openW = 20 * flapAngle;
+        // Left flap
+        ctx.save();
+        ctx.fillStyle = bgColor;
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(bagLeft, bagTop);
+        ctx.lineTo(bagLeft - openW, bagTop - flapH);
+        ctx.lineTo(cx, bagTop - flapH * 0.7);
+        ctx.lineTo(cx, bagTop);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Right flap
+        ctx.save();
+        ctx.fillStyle = bgColor;
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(bagLeft + bagW, bagTop);
+        ctx.lineTo(bagLeft + bagW + openW, bagTop - flapH);
+        ctx.lineTo(cx, bagTop - flapH * 0.7);
+        ctx.lineTo(cx, bagTop);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Opening ellipse
+        const oy = bagTop - flapH * 0.3;
+        ctx.fillStyle = 'rgba(0,0,0,0.18)';
+        ctx.beginPath();
+        ctx.ellipse(cx, oy, bagW / 2 - 4, flapH * 0.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Gift
+      if (giftProgress > 0) {
+        const gy = bagTop - flapAngle * 14 + (bagH - giftSize - 10) * giftProgress;
+        const gx = cx;
+        // Gift shadow inside bag
+        if (giftProgress > 0.3) {
+          ctx.fillStyle = 'rgba(0,0,0,0.08)';
+          ctx.beginPath();
+          ctx.ellipse(gx, Math.min(gy + giftSize, bagTop + bH - 4), giftSize / 2 + 2, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Gift box
+        const gs = giftSize;
+        ctx.fillStyle = '#5BC4BF';
+        ctx.fillRect(gx - gs / 2, gy, gs, gs);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(gx - gs / 2, gy, gs, gs);
+        // Ribbon cross
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(gx - 3, gy, 6, gs);
+        ctx.fillRect(gx - gs / 2, gy + gs / 2 - 3, gs, 6);
+        // Bow on top
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.ellipse(gx - 8, gy - 4, 8, 5, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(gx + 8, gy - 4, 8, 5, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(gx, gy - 2, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Seal sticker (after closing)
+      if (phase === 'done' || (phase === 'close' && t / closeDur > 0.6)) {
+        const sealProg = phase === 'done' ? 1 : Math.min(1, (t / closeDur - 0.6) / 0.4);
+        const sealY = bagTop - 6;
+        const sealR = 18 * sealProg;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(cx, sealY, sealR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(48,162,176,0.7)';
+        ctx.beginPath();
+        ctx.arc(cx, sealY, sealR * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+        // Shell icon on seal
+        if (sealProg > 0.6) {
+          ctx.fillStyle = '#fff';
+          ctx.font = (12 * sealProg) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🐚', cx, sealY);
+        }
+      }
+
+      // Bag label at bottom
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('蔚蓝生态诗篇', cx, bagTop + bH - 14);
+    };
+
+    const animate = (now) => {
+      const elapsed = now - phaseStart;
+      ctx.clearRect(0, 0, W, H);
+
+      let t;
+      switch (phase) {
+        case 'appear':
+          t = elapsed;
+          drawBag(t);
+          if (elapsed >= appearDur) {
+            phase = 'open'; phaseStart = now;
+          }
+          break;
+        case 'open':
+          t = elapsed;
+          drawBag(t);
+          if (elapsed >= openDur) {
+            phase = 'drop'; phaseStart = now;
+          }
+          break;
+        case 'drop':
+          t = elapsed;
+          drawBag(t);
+          if (elapsed >= dropDur) {
+            phase = 'close'; phaseStart = now;
+          }
+          break;
+        case 'close':
+          t = elapsed;
+          drawBag(t);
+          if (elapsed >= closeDur) {
+            phase = 'settle'; phaseStart = now;
+          }
+          break;
+        case 'settle':
+          t = settleDur;
+          drawBag(t);
+          if (elapsed >= settleDur) {
+            phase = 'done';
+            document.getElementById('bag-done-btn').classList.add('show');
+          }
+          break;
+        case 'done':
+          drawBag(1);
+          break;
+      }
+
+      this.bagAnimId = requestAnimationFrame(animate);
+    };
+    this.bagAnimId = requestAnimationFrame(animate);
+  },
+
+  onBagDone() {
+    this.stopBagAnimation();
+    const target = this.bagTarget || 'share-page';
+    this.switchPage(target);
+    if (target === 'share-page') setTimeout(() => this.animateCounters(), 300);
+  },
+
+  /* ========== Share ========== */
+  setupShare() {
+    this.drawQR();
+  },
+
+  drawQR() {
+    const cvs = document.getElementById('qr-canvas');
+    const ctx = cvs.getContext('2d');
+    const size = 160, cells = 21, cell = size/cells;
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0,0,size,size);
+    ctx.fillStyle = '#2D404E';
+    for(let r=0;r<cells;r++) for(let c=0;c<cells;c++) {
+      if(Math.random()>0.5) ctx.fillRect(c*cell, r*cell, cell, cell);
+    }
+    [[3,3],[3,15],[15,3]].forEach(([x,y]) => {
+      ctx.fillRect(x*cell, y*cell, cell*7, cell*7);
+      ctx.clearRect((x+1)*cell, (y+1)*cell, cell*5, cell*5);
+      ctx.fillRect((x+2)*cell, (y+2)*cell, cell*3, cell*3);
+    });
+  },
+
+  saveImage() {
+    const cvs = document.createElement('canvas');
+    cvs.width = 375; cvs.height = 500;
+    const ctx = cvs.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0,0,375,500);
+    ctx.fillStyle = '#2D404E'; ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('蔚蓝生态诗篇 · 纪念品', 187.5, 40);
+    ctx.font = '14px sans-serif'; ctx.fillStyle = '#7A929E';
+    ctx.fillText('消耗牡蛎粉末: 35g', 187.5, 70);
+    ctx.fillText('制作时长: 12min', 187.5, 90);
+    ctx.drawImage(document.getElementById('qr-canvas'), 107.5, 120, 160, 160);
+    const link = document.createElement('a');
+    link.download = '蔚蓝纪念品.png';
+    link.href = cvs.toDataURL();
+    link.click();
+  },
+
+  share() {
+    const text = '我在「蔚蓝生态诗篇」制作了一份贝壳环保纪念品，你也来试试吧！';
+    if(navigator.share) { navigator.share({title:'蔚蓝生态诗篇', text}); }
+    else { alert('分享内容已复制: ' + text); }
+  },
+
+  resetAll() {
+    state.editorObjects = []; state.selectedObj = null; state.quizLevel = 0;
+    state.unlockedPatterns = [0]; state.currentPattern = 0;
+    this.domeSelected = []; this.updateFsCount();
+    this.buildDomeGallery(); this.redrawEditor();
+    document.querySelectorAll('.medal').forEach((m,i) => { if(i>0) m.classList.remove('unlocked'); });
+    this.switchPage('home-page');
+  }
+};
+
+/* ========== Quiz Data ========== */
+const rawQuestions = [
+  "海洋覆盖了地球表面的多少百分比？","约71%","约51%","约91%","约31%",
+  "下列哪种塑料对海洋生物威胁最大？","废弃渔网","塑料瓶","塑料袋","塑料吸管",
+  "全球每年约有多少万吨塑料流入海洋？","800","80","1800","2800",
+  "珊瑚礁被称为海洋中的什么？","热带雨林","沙漠","草原","湿地",
+  "哪种海洋生物被称为海洋医生？","清洁虾","鲨鱼","海豚","海龟",
+  "海水的平均盐度约为？","3.5%","1.5%","5.5%","0.5%",
+  "世界上最大的海洋是？","太平洋","大西洋","印度洋","北冰洋",
+  "海龟的寿命一般可达？","50-100年","10-20年","200年以上","5-10年",
+  "海洋酸化的主要原因是？","吸收大气CO2","海水污染","过度捕捞","海底火山",
+  "蓝鲸的心脏大约有一辆什么车那么大？","小轿车","自行车","卡车","摩托车",
+  "以下哪种能源属于海洋可再生能源？","潮汐能","煤炭","石油","天然气",
+  "红树林主要生长在？","热带亚热带海岸","深海","北极","高山湖泊",
+  "海洋中最大的生物群落是？","浮游生物","鱼类","哺乳动物","爬行动物",
+  "过度捕捞导致的最严重后果是？","渔业资源枯竭","鱼价上涨","渔船失业","海水污染",
+  "海草床的主要生态功能是？","固碳和提供栖息地","产生石油","过滤淡水","制造氧气",
+  "下列哪种行为最有利于海洋保护？","减少一次性塑料使用","多吃海鲜","海边烧烤","深海采矿",
+  "海洋微塑料主要来源不包括？","火山喷发","化纤衣物洗涤","轮胎磨损","化妆品",
+  "世界海洋日是每年的？","6月8日","4月22日","3月22日","9月16日",
+  "抹香鲸能潜入多深的海域？","2000米以上","100米","500米","50米",
+  "赤潮现象主要是由于？","藻类爆发性繁殖","海水变红","珊瑚产卵","石油泄漏",
+  "海浪能发电利用的是海水的？","动能","热能","化学能","核能",
+  "海洋保护区的主要作用是？","保护生物多样性和生态系统","发展旅游业","捕捞鱼类","开采石油",
+  "下列哪种动物不属于海洋哺乳动物？","企鹅","鲸鱼","海豚","海豹",
+  "牡蛎礁被称为？","海洋的 kidneys","海洋的眼睛","海洋的肺","海洋的心脏",
+  "深海热液喷口附近生物的能量来源主要是？","化能合成","光合作用","海浪","地热",
+  "以下哪种做法会破坏海岸带生态？","建设硬质海堤","种植红树林"," beach cleanup","建立保护区",
+  "海洋中的「蓝碳」主要指？","沿海生态系统固碳","蓝色油漆碳","海洋石油","蓝藻",
+  "大多数海洋垃圾最终汇入？","海洋环流中心","海底火山","珊瑚礁","河口",
+  "鲸落是指鲸鱼死后？","尸体沉入海底形成生态系统","被人类捕杀","跳出海面","游到浅海",
+  "可持续海鲜消费应选择？","有MSC认证的产品","任何野生海鲜","珍稀品种","最便宜的",
+  "海洋塑料分解需要多长时间？","数百年","数周","数月","数年",
+  "下列哪种海洋动物是滤食性的？","鲸鲨","大白鲨","虎鲸","海豹",
+  "厄尔尼诺现象影响最大的是？","全球气候和渔业","仅南美洲","仅亚洲","仅欧洲",
+  "海平面上升的主要原因包括？","冰川融化和海水热膨胀","降雨增多","河流改道","海啸",
+  "海洋表层水温平均每十年上升约？","0.1°C","1°C","5°C","10°C",
+  "海底多金属结核富含？","锰、镍、铜、钴","金、银","铁、铝","铀、钍",
+  "以下哪种不是造成海洋缺氧区的原因？","过度植树造林","富营养化","水温升高","藻类大量死亡分解",
+  "鲸鱼的叫声可以在海洋中传播多远？","数千公里","数百米","数十公里","几公里",
+  "珊瑚白化的主要原因是？","海水温度升高","海水变清","海浪太大","光照不足",
+  "下列哪种海洋保护组织最知名？","绿色和平","国际足联","世界贸易组织","红十字会",
+  "海豚使用什么进行回声定位？","声波","光线","电磁波","气味",
+  "海洋盐差能发电利用的是？","淡水与海水之间的渗透压","海浪高度","海水颜色","海底温度",
+  "渔业中的「幽灵渔具」指的是？","丢失或废弃的渔网","透明渔网","新型渔网","渔网图案",
+  "以下哪种贝类最能净化水质？","牡蛎","扇贝","蛤蜊","鲍鱼",
+  "北太平洋垃圾带面积大约相当于？","两个美国德州","一个北京市","一个海南岛","一个台湾岛",
+  "深海水母身体的主要成分是？","水","骨骼","肌肉","脂肪",
+  "海洋锋面是指？","不同性质水团的交界面","海浪前沿","海底悬崖","海岸线",
+  "贻贝通过什么附着在岩石上？","足丝","吸盘","爪子","粘液",
+  "海洋生态系统中，生产者是？","浮游植物","鱼类","浮游动物","细菌",
+  "以下哪种行为属于负责任的潜水？","不触碰海洋生物","带走贝壳","喂食鱼类","追逐海龟",
+  "联合国可持续发展目标14是关于？","水下生物","清洁能源","气候行动","消除贫困"
+];
+
+const quizData = [];
+for(let i=0;i<rawQuestions.length;i+=5) {
+  quizData.push({ question: rawQuestions[i], options: [rawQuestions[i+1], rawQuestions[i+2], rawQuestions[i+3], rawQuestions[i+4]], answer: 0 });
+}
+
+/* ========== Quiz System ========== */
+let quizCurrentIndex = 0;
+let quizSelectedQuestions = [];
+let quizScore = 0;
+
+function quizPickQuestions() {
+  const indices = [];
+  while(indices.length < 5) { const r = Math.floor(Math.random()*quizData.length); if(!indices.includes(r)) indices.push(r); }
+  quizSelectedQuestions = indices.map(i => quizData[i]);
+}
+
+function quizUpdateDots() {
+  document.querySelectorAll('.quiz-progress .dot').forEach((d,i) => d.classList.toggle('done', i <= quizCurrentIndex && i < 5));
+}
+
+function quizRender() {
+  const container = document.getElementById('quiz-container');
+  if(quizCurrentIndex >= quizSelectedQuestions.length) {
+    const level = Math.max(1, Math.min(5, quizScore));
+    state.quizLevel = level;
+    app.updateQuizStage(quizScore);
+    for(let i=1;i<level;i++) if(!state.unlockedPatterns.includes(i)) state.unlockedPatterns.push(i);
+    app.buildDomeGallery();
+    document.querySelectorAll('.medal').forEach((m,i) => { if(i < level) m.classList.add('unlocked'); });
+    container.innerHTML = `
+      <div class="quiz-result">
+        <div class="level-badge">Lv.${level}</div>
+        <h3 style="color:rgba(255,255,255,0.88); margin-bottom:8px;">环保等级 ${level}</h3>
+        <p style="color:rgba(255,255,255,0.60); font-size:14px; margin-bottom:20px;">答对 ${quizScore}/${quizSelectedQuestions.length} 题，解锁 ${patterns.slice(0,level).map(p=>p.name).join('、')}</p>
+        <button class="btn-capsule" onclick="app.goManufacturing('custom-page','ring')">去定制纪念品</button>
+      </div>
+    `;
+    quizUpdateDots();
+    return;
+  }
+  const q = quizSelectedQuestions[quizCurrentIndex];
+  container.innerHTML = `
+    <div class="quiz-card">
+      <div class="quiz-question">${quizCurrentIndex+1}/5 ${q.question}</div>
+      ${q.options.map((opt, i) => `<div class="quiz-option" data-idx="${i}">${String.fromCharCode(65+i)}. ${opt}</div>`).join('')}
+    </div>
+  `;
+  container.querySelectorAll('.quiz-option').forEach(opt => {
+    opt.addEventListener('click', function() {
+      if(container.querySelector('.selected-right, .selected-wrong')) return;
+      const idx = +this.dataset.idx;
+      if(idx === q.answer) {
+        this.classList.add('selected-right'); quizScore++;
+        app.updateQuizStage(quizScore);
+        setTimeout(() => { quizCurrentIndex++; quizUpdateDots(); quizRender(); }, 700);
+      } else {
+        this.classList.add('selected-wrong');
+        setTimeout(() => {
+          container.querySelectorAll('.quiz-option')[q.answer].classList.add('selected-right');
+          setTimeout(() => { quizCurrentIndex++; quizUpdateDots(); quizRender(); }, 800);
+        }, 400);
+      }
+    });
+  });
+  quizUpdateDots();
+}
+
+app.goQuiz = function() {
+  quizCurrentIndex = 0; quizScore = 0;
+  quizPickQuestions();
+  quizRender();
+  app.switchPage('quiz-page');
+  app.quizStagePhase = 'empty';
+  app.quizStageParticles = [];
+  app.quizStageLevel = 0;
+  app.updateStageBadge(0);
+  clearTimeout(app.quizStageTimer);
+  const stage = document.getElementById('quiz-stage');
+  if (stage) stage.classList.remove('glow');
+  app.loadInitialImage();
+};
+
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    app.init();
+  } catch(e) {
+    const errOverlay = document.getElementById('err-overlay');
+    if(errOverlay) { errOverlay.style.display = 'block'; errOverlay.textContent = 'Init Error: ' + e.message + '\n\nStack:\n' + e.stack; }
+  }
+});
+
+window.onerror = function(msg, src, line, col, err) {
+  const errOverlay = document.getElementById('err-overlay');
+  if(errOverlay) { errOverlay.style.display = 'block'; errOverlay.textContent = 'Runtime Error: ' + msg + '\n\nSource: ' + src + ':' + line + ':' + col + '\n\nStack: ' + (err ? err.stack : 'N/A'); }
+  return false;
+};
+</script>
+</body>
+</html>

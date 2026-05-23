@@ -1,0 +1,9 @@
+{
+  "name": "shellion-node-template",
+  "version": "0.1.0",
+  "description": "Node template for Shellion",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"No tests specified\" && exit 0"
+  }
+}

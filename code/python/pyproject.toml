@@ -1,0 +1,8 @@
+[project]
+name = "shellion-python-template"
+version = "0.1.0"
+description = "Python template for Shellion project"
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
